@@ -142,10 +142,10 @@ rt{font:400 .46em/1.1 var(--sans);user-select:none}
 .page .go{margin-top:26px}
 
 /* 画家図鑑 */
-.faces{display:grid;grid-auto-flow:column;grid-auto-columns:104px;gap:12px;overflow-x:auto;margin:12px -18px 0;padding:2px 18px 10px;scroll-snap-type:x proximity;scroll-padding:18px}
-.face{scroll-snap-align:start;text-align:center}.face img{width:104px;height:128px;object-fit:cover;object-position:50% 20%;border-radius:4px;background:var(--soft)}
-.face b{display:block;font-size:13px;line-height:1.35;margin-top:6px;white-space:nowrap}
-.face.more{height:128px;border-radius:4px;background:#3c4a3a;color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;align-items:start;margin:14px 0 0}@media(min-width:640px){.faces{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.b.all{width:100%;margin-top:12px;background:#3c4a3a;color:#fff}
+.face{text-align:center}.face img{display:block;width:100%;aspect-ratio:13/16;object-fit:cover;object-position:50% 20%;border-radius:4px;background:var(--soft)}
+.face b{display:block;font-size:13px;line-height:1.35;margin-top:6px}
 .people{display:grid;gap:0 40px}
 .pp{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .pp img{width:84px;height:100px;object-fit:cover;object-position:50% 20%;border-radius:4px}
@@ -430,7 +430,7 @@ function home(){
   </div></div>
   <div class="in"><p class="picnote num" id="picnote" ${picNote?'':'hidden'}>${picNote}</p><div class="tot num"><span><b>${T[1]}</b>覚えた</span><span><b>${T[2]}</b>苦手</span><span><b>${T[0]}</b>未回答</span><span><b>${dayN()}</b>今日の回答</span></div>
   <div class="go" style="margin-top:18px"><div class="two"><button class="b" data-go="#/l/find">${FIND}作品をさがす</button><button class="b ng" data-act="weak" ${T[2]?'':'disabled'}>苦手を復習(${T[2]})</button></div></div>
-  <div class="grp"><h2>画家図鑑</h2><p class="hint">肖像画、紹介、面白エピソード、代表作。西洋と日本の${PEOPLE.length}人</p><div class="faces">${shelf().map(a=>face(a)).join('')}<button class="face more" data-go="#/a"><span>${PEOPLE.length}人の<br>目次を見る</span></button></div></div>
+  <div class="grp"><h2>画家図鑑</h2><p class="hint">肖像画、紹介、面白エピソード、代表作。西洋と日本の${PEOPLE.length}人</p><button class="b all" data-go="#/a">${PEOPLE.length}人を一覧で見る</button><div class="faces">${shelf().map(a=>face(a)).join('')}</div></div>
   <div class="cols"><div class="grp"><h2>絵を見て答える</h2>${[...ART,'all'].map(row).join('')}</div><div class="grp"><h2>検定対策</h2>${TEST.map(row).join('')}</div></div>
   <div class="foot"><p id="where2">${syncNote}</p><div><button class="link" data-act="export">記録を書き出す</button><button class="link" data-act="import">記録を読み込む</button><button class="link" data-act="reset">記録をすべて消す</button></div></div></div>`;
   return 'v-home';
@@ -440,7 +440,7 @@ function home(){
 const wb=n=>n.replace(/([・=])/g,'$1<wbr>');
 let AF='all';
 const metA=a=>!!(S.met&&S.met[a.id]);
-function shelf(){const r=Math.floor(Date.now()/864e5)*7%PEOPLE.length,q=[...PEOPLE.slice(r),...PEOPLE.slice(0,r)];return [...q.filter(a=>!metA(a)),...q.filter(metA)].slice(0,8)}
+function shelf(){const r=Math.floor(Date.now()/864e5)*7%PEOPLE.length,q=[...PEOPLE.slice(r),...PEOPLE.slice(0,r)];return [...q.filter(a=>!metA(a)),...q.filter(metA)].slice(0,6)}
 const last=n=>{const s={leonardo:'レオナルド',rembrandt:'レンブラント',michelangelo:'ミケランジェロ',raffaello:'ラファエロ',titian:'ティツィアーノ',eyck:'ファン・エイク',greco:'エル・グレコ',caravaggio:'カラヴァッジョ',lautrec:'ロートレック',rousseau:'ルソー',goya:'ゴヤ',gogh:'ゴッホ',giotto:'ジョット',vandyck:'ヴァン・ダイク',watteau:'ヴァトー'};return s[n.id]||n.name.split(/[・=]/).pop()};
 const face=a=>`<button class="face" data-go="#/a/${a.id}"><img src="${a.image}" alt="" loading="lazy"><b>${last(a)}</b></button>`;
 const face2=a=>face(a).replace('</b>',`</b><small>${a.style.replace(/[(〜].*/,'')}</small>`);
