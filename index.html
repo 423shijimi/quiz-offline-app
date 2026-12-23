@@ -1,0 +1,745 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>この絵は誰の何?</title><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="誰の何?"><meta name="theme-color" content="#24387a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light dark;--bg:#fff;--ink:#17171a;--sub:#5e5e66;--line:#dcdce0;--soft:#f3f3f5;--lift:#fff;--ok:#176b48;--okbg:#e2f2ea;--ng:#b52f14;--ngbg:#fbe6e0;--focus:#3f6bff;
+--room:#24387a;
+--min:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif;
+--sans:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161618;--ink:#f1f0ee;--sub:#a9a8ae;--line:#343439;--soft:#242429;--lift:#4a4a52;--ok:#5cc597;--okbg:#17362a;--ng:#ff8a6b;--ngbg:#44211a;--focus:#9db4ff;}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#161618;--ink:#f1f0ee;--sub:#a9a8ae;--line:#343439;--soft:#242429;--lift:#4a4a52;--ok:#5cc597;--okbg:#17362a;--ng:#ff8a6b;--ngbg:#44211a;--focus:#9db4ff;}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+img{display:block;max-width:100%}
+rt{font:400 .46em/1.1 var(--sans);user-select:none}
+.in{max-width:1080px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+.num{font-variant-numeric:tabular-nums}
+
+/* ボタン */
+.b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px 18px;border-radius:8px;font-weight:700;line-height:1.35;text-align:center;background:var(--soft)}
+.b.main{background:var(--room);color:#fff}
+.b.inv{background:#fff;color:#17171a}
+.b.ghost{background:none;box-shadow:inset 0 0 0 1.5px #ffffff80;color:#fff}
+.b.ok{background:var(--okbg);color:var(--ok)}.b.ng{background:var(--ngbg);color:var(--ng)}
+.b.on{box-shadow:inset 0 0 0 2.5px currentColor}
+.b small{font-weight:500;opacity:.8}
+.ic{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:8px}
+.ic svg,.b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.link{color:var(--sub);text-decoration:underline;text-underline-offset:3px;min-height:44px;font-size:14px}
+@media(hover:hover){.b:hover:not(:disabled),.opt:hover{filter:brightness(.94)}.row:hover b,.sec:hover b,.it:hover b{text-decoration:underline;text-underline-offset:4px}}
+
+/* 読み込み */
+#boot{position:fixed;inset:0;z-index:9;background:#24387a;color:#fff;display:grid;place-content:center;gap:14px;text-align:center;padding:24px}
+#boot b{font:600 30px/1.3 var(--min)}#boot i{display:block;height:4px;background:#ffffff38;border-radius:2px;overflow:hidden}
+#boot i::before{content:"";display:block;height:100%;width:var(--p,3%);background:#fff;transition:width .3s}
+#boot p{font-size:14px;opacity:.85}
+
+/* ホーム */
+.lead{background:var(--room);color:#fff}
+.lead .in{display:grid;gap:22px;padding-block:calc(14px + env(safe-area-inset-top)) 28px}
+.hang{justify-self:center;align-self:center;padding:0;cursor:pointer}
+.hang img,.stage img{box-shadow:0 1px 2px #0006,0 14px 34px #0000006b}
+.hang img{max-height:min(38svh,340px);width:auto}
+.lead h1{font:600 clamp(32px,8.4vw,54px)/1.2 var(--min);letter-spacing:-.01em}
+.lead p{opacity:.88;margin-top:8px;font-size:15px}
+.acts{display:grid;gap:10px;margin-top:18px}
+.tot{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 14px;padding-block:18px;border-bottom:1px solid var(--line)}
+.tot span{font-size:14px;color:var(--sub)}.tot b{display:block;font-size:25px;line-height:1.3;color:var(--ink)}
+.grp{padding-top:30px}.grp h2{font:600 22px/1.3 var(--min);margin-bottom:6px}
+.row{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;width:100%;padding:12px 0;border-bottom:1px solid var(--line);background:var(--bg)}
+.row.nt{grid-template-columns:1fr}.row .th{height:76px;background:var(--room);display:grid;place-items:center;border-radius:4px}
+.row .th img{max-width:56px;max-height:56px;box-shadow:0 3px 9px #0007}
+.row b{font-size:17px;line-height:1.35;display:block}.row small{color:var(--sub);font-size:13px;display:block}
+.bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);margin-top:7px}
+.bar i{background:var(--ok)}.bar i+i{background:var(--ng)}
+.foot{padding-block:30px calc(34px + env(safe-area-inset-bottom));color:var(--sub);font-size:14px}
+.foot div{display:flex;flex-wrap:wrap;gap:0 20px}
+
+/* セット */
+.top{background:var(--room);color:#fff;padding-top:env(safe-area-inset-top)}
+.top .nav{display:flex;align-items:center;gap:4px;margin-inline:-10px;min-height:56px}
+.top .nav b{flex:1}
+.top h1{font:600 clamp(27px,7vw,40px)/1.25 var(--min)}
+.top .in{padding-bottom:22px}
+.top .bar{background:#ffffff3d;height:8px;margin-top:16px}.top .bar i{background:#fff}.top .bar i+i{background:#ffb09b}
+.key{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;margin-top:8px}
+.key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#fff}
+.key .w::before{background:#ffb09b}.key .n::before{background:#ffffff4d}
+.setup{padding-block:22px 40px;display:grid;gap:28px}
+.go{display:grid;gap:10px}
+.go .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:grid;gap:7px}.fld>span,.h{font-weight:700;font-size:15px}
+.hint{font-size:13px;color:var(--sub);line-height:1.5}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:8px;padding:3px}
+.seg button{min-height:42px;border-radius:6px;text-align:center;font-weight:600;font-size:15px;color:var(--sub)}
+.seg [aria-pressed=true]{background:var(--lift);color:var(--ink);box-shadow:0 1px 3px #0003}
+.sec{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;min-height:54px;padding:9px 2px;border-bottom:1px solid var(--line);background:var(--bg)}
+.sec b{font-size:15.5px;font-weight:600;line-height:1.4}.sec small{color:var(--sub);font-size:13px}
+.sec .bar{grid-column:1/-1;margin:2px 0 0;height:4px}
+
+/* 出題 */
+#v-play{height:100vh;height:100dvh;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--room)}
+#v-play .nav{display:flex;align-items:center;color:#fff;padding:calc(4px + env(safe-area-inset-top)) 6px 4px}
+#v-play .nav div{flex:1;text-align:center;line-height:1.3}
+#v-play .nav small{display:block;font-size:12.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{height:3px;background:#ffffff38}.meter i{display:block;height:100%;background:#fff;transition:width .2s}
+.floor{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.stage{display:grid;place-items:center;padding:16px 20px 20px;cursor:zoom-in;min-height:0;width:100%;height:100%}
+.stage img{max-width:100%;max-height:100%;min-height:0;object-fit:contain}
+.panel{background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 18px;max-height:100%}
+.panel>*{max-width:640px;margin-inline:auto}
+.floor[data-s=choose]{grid-template-rows:minmax(150px,1fr) auto}
+.floor[data-s=read]{grid-template-rows:minmax(0,38%) minmax(0,1fr)}
+.floor[data-s=read].q4{grid-template-rows:minmax(0,28%) minmax(0,1fr)}
+.floor.noimg,.floor.noimg.q4{grid-template-rows:minmax(0,1fr)}.floor.noimg .stage{display:none}
+.dock{background:var(--bg);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+.dock>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;max-width:640px;margin:auto}
+.ask{font:600 21px/1.5 var(--min)}
+.ask.long{font:600 17px/1.65 var(--sans)}
+.opts{display:grid;gap:8px;margin-top:14px!important}
+.opt{display:grid;grid-template-columns:1.7em 1fr;align-items:center;width:100%;min-height:52px;padding:8px 14px;border-radius:8px;background:var(--soft);line-height:1.4;font-weight:600;font-size:15.5px}
+.opt i{font-style:normal;color:var(--sub);font-weight:500}.opt small{display:block;font-weight:500;color:var(--sub);font-size:13px}
+.res{list-style:none;padding:0;margin:10px 0 0;font-size:14.5px;line-height:1.5}
+.res li{display:grid;grid-template-columns:1.6em 1fr auto;padding:5px 8px;border-radius:6px;color:var(--sub)}
+.res .t{background:var(--okbg);color:var(--ok);font-weight:700}.res .f{background:var(--ngbg);color:var(--ng)}
+.verd{font-weight:800;font-size:18px;margin-bottom:10px}.verd.ok{color:var(--ok)}.verd.ng{color:var(--ng)}
+.verd small{display:block;font-weight:500;font-size:14px;color:var(--sub)}
+.sq{font-size:14px;color:var(--sub);line-height:1.6;margin-bottom:10px}
+
+/* 作品の説明札 */
+.lab .who{font-weight:700;font-size:16px;line-height:1.5}
+.lab h2{font:600 clamp(24px,6.6vw,31px)/1.35 var(--min);margin:2px 0 8px}
+.lab .sp{font-size:14px;color:var(--sub);line-height:1.6}
+.lab h3{font-size:14px;margin:16px 0 2px}.lab h3+p{font-size:15.5px;line-height:1.8}
+
+/* 一覧 */
+.find{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.find input{width:100%;height:46px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.find .seg{margin-top:8px}.find .seg button{min-height:36px;font-size:14px}
+.cat h2{font:600 18px/1.4 var(--min);padding-top:22px;grid-column:1/-1}
+.cat .in{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 14px;padding-bottom:50px}
+.it{display:block;content-visibility:auto;contain-intrinsic-size:auto 210px}
+.it .pic{height:140px;background:var(--soft);display:grid;place-items:center;padding:8px;border-radius:4px;margin-bottom:6px}
+.it .pic img{max-height:124px;max-width:100%}
+.it b{font:600 14.5px/1.45 var(--min);display:block}.it small{font-size:12.5px;color:var(--sub);display:block;line-height:1.45}
+.it.b1 b::before,.it.k1 b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ng);margin-right:5px;vertical-align:.08em}
+.it.k1 b::before{background:var(--ok)}
+.it.tx{grid-column:span 2;border-bottom:1px solid var(--line);padding-bottom:10px;contain-intrinsic-size:auto 90px}
+.it.tx b{font-family:var(--sans)}
+.none{grid-column:1/-1;color:var(--sub);padding-block:36px}
+
+/* 作品ページ */
+.wall{background:var(--room);display:grid;place-items:center;padding:10px 20px 28px}
+.wall img{max-height:56svh;box-shadow:0 1px 2px #0006,0 14px 34px #0000006b;cursor:zoom-in}
+.page{padding-block:22px calc(40px + env(safe-area-inset-bottom));max-width:680px}
+.page .go{margin-top:26px}
+
+/* 画家図鑑 */
+.faces{display:grid;grid-auto-flow:column;grid-auto-columns:104px;gap:12px;overflow-x:auto;margin:12px -18px 0;padding:2px 18px 10px;scroll-snap-type:x proximity;scroll-padding:18px}
+.face{scroll-snap-align:start;text-align:center}.face img{width:104px;height:128px;object-fit:cover;object-position:50% 20%;border-radius:4px;background:var(--soft)}
+.face b{display:block;font-size:13px;line-height:1.35;margin-top:6px;white-space:nowrap}
+.face.more{height:128px;border-radius:4px;background:#3c4a3a;color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.people{display:grid;gap:0 40px}
+.pp{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.pp img{width:84px;height:100px;object-fit:cover;object-position:50% 20%;border-radius:4px}
+.pp b{font:600 18px/1.35 var(--min);display:block}.pp small{display:block;font-size:13px;color:var(--sub);line-height:1.5}.pp .one{color:var(--ink);font-size:14.5px;margin-top:2px}
+.hero{display:grid;gap:18px;justify-items:center;text-align:center;padding-top:4px}
+.hero figure{margin:0}.hero img{max-height:min(44svh,380px);margin:auto;box-shadow:0 1px 2px #0006,0 14px 34px #0000006b;cursor:zoom-in}
+.hero figcaption{font-size:13px;opacity:.8;margin-top:12px}.hero h1+p{opacity:.85;margin-top:4px}.say{font:600 19px/1.55 var(--min);text-wrap:balance;word-break:auto-phrase;margin-top:12px!important}
+.fact{margin:18px 0 0;display:grid;gap:7px;text-align:left;font-size:15px;line-height:1.55;border-top:1px solid #ffffff40;padding-top:14px}.fact div{display:grid;grid-template-columns:5em 1fr}.fact dt{opacity:.75}.fact dd{margin:0;font-weight:600}
+.pp .sty{color:var(--ink);font-weight:600}
+.bio{padding-block:26px 50px;display:grid;gap:8px 48px;font-size:16.5px;line-height:1.85}
+.bio h2{font:600 22px/1.3 var(--min);margin:26px 0 8px}.bio>div:first-child>h2:first-child{margin-top:0}
+.hero h1,.pp b{word-break:keep-all;overflow-wrap:anywhere}
+.ep{background:var(--soft);border-radius:8px;padding:15px 17px;margin-top:10px}.ep h3{font-size:17px;line-height:1.5}.ep p{margin-top:4px;font-size:16px}
+.ties{padding-bottom:56px}.ties h2{font:600 22px/1.3 var(--min);margin:30px 0 4px}.ties .pp img{width:64px;height:76px}.ties .pp{grid-template-columns:64px 1fr}
+.face small{display:block;font-size:12px;color:var(--sub);line-height:1.35;white-space:normal}
+.wk{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 14px;align-items:end}.wk .it{content-visibility:visible}.wk img{width:100%;border-radius:3px;margin-bottom:7px}
+.b .mini{width:34px;height:34px;object-fit:cover;object-position:50% 20%;border-radius:50%}
+
+/* 結果 */
+.score{font:600 clamp(58px,17vw,96px)/1 var(--min)}.score small{font-size:.42em;opacity:.8}
+
+#zoom{border:0;padding:0;background:#0c0c0ef5;color:#fff;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none}
+#zoom::backdrop{background:#000}
+#ask{border:0;border-radius:12px;padding:24px;background:var(--bg);color:var(--ink);max-width:min(420px,88vw)}#ask::backdrop{background:#0009}#ask div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+#pics{position:fixed;left:0;top:0;height:3px;width:2%;background:#ffce4a;z-index:7;transition:width .4s}
+#zoom .pan{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
+#zoom img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+#zoom.big img{width:260%;height:260%;max-width:none;cursor:zoom-out}
+#zoom button{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));background:#fff;color:#111;border-radius:8px;min-height:44px;padding:0 18px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;z-index:8;max-width:90vw}
+kbd{font:600 11px/1 var(--sans);border:1px solid currentColor;border-radius:4px;padding:3px 5px;opacity:.55;display:none}
+@media(hover:hover) and (min-width:900px){kbd{display:inline-block}}
+
+@media(min-width:760px){
+.lead .in{grid-template-columns:1fr 1fr;align-items:center;gap:48px;padding-bottom:44px}
+.lead .nav2{grid-column:1/-1}.lead .hang{order:2}.hang img{max-height:420px}
+.acts{grid-template-columns:auto auto;justify-content:start}
+.cols,.people{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.hero{grid-template-columns:auto 1fr;gap:44px;align-items:center;justify-items:start;text-align:left;padding-bottom:16px}
+.bio{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.bio>div>h2:first-child{margin-top:0}
+.setup{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px}
+.floor,.floor[data-s]{grid-template:minmax(0,1fr)/minmax(0,1.35fr) minmax(360px,1fr)!important}
+.floor.noimg{grid-template-columns:1fr!important}
+.stage{padding:28px}.panel{padding:30px 32px;height:100%}
+.score+*{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.picnote{margin:16px 0 0;font-size:14px;color:var(--sub)}
+#lock{display:grid;gap:12px;max-width:320px;justify-self:center}#lock input{font:600 20px/1.2 ui-monospace,Menlo,monospace;text-align:center;min-height:52px;border:0;border-radius:8px;padding:0 12px;width:100%;background:#fff;color:#17171a}#lock button{min-height:52px;border-radius:8px;background:#ffce4a;color:#17171a;font-weight:700;font-size:17px}
+</style></head><body>
+<div id="boot"><b>この絵は誰の何?</b><i id="bootbar"></i><p>作品を読み込んでいます</p></div>
+<main>
+<section id="v-home" hidden></section>
+<section id="v-artist" hidden></section>
+<section id="v-deck" hidden></section>
+<section id="v-play" hidden>
+  <div class="nav">
+    <button class="ic" id="quit" aria-label="中断してセットに戻る"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="ic" aria-hidden="true" tabindex="-1" style="visibility:hidden"></button>
+    <div><b class="num" id="cnt"></b><small id="where"></small></div>
+    <button class="ic" id="pv" aria-label="前の問題"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="ic" id="nx" aria-label="次の問題"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="meter"><i id="meter"></i></div>
+  <div class="floor" id="floor">
+    <button class="stage" id="stage" aria-label="絵を大きく見る"><img id="pic" alt="問題の絵"></button>
+    <div class="panel" id="panel" aria-live="polite" tabindex="-1"></div>
+  </div>
+  <div class="dock" id="dock"><div id="dockin"></div></div>
+</section>
+<section id="v-done" hidden></section>
+<section id="v-list" hidden>
+  <div class="find"><div class="in">
+    <div style="display:flex;gap:4px;margin-left:-10px"><button class="ic" id="listback" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <input id="q" type="search" autocomplete="off" aria-label="作品をさがす"></div>
+    <div class="seg" id="filt"></div>
+  </div></div>
+  <div class="cat"><div class="in" id="cat"></div></div>
+</section>
+<section id="v-work" hidden></section>
+</main>
+<dialog id="zoom" aria-label="絵の拡大"><div class="pan" id="pan"><img id="zimg" alt="拡大した絵"></div><button id="zclose">閉じる</button></dialog>
+<dialog id="ask"><p id="askmsg"></p><div><button class="b" id="askno">やめる</button><button class="b ng" id="askyes"></button></div></dialog>
+<i id="pics" hidden></i>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<script>/* オフライン用アプリの金庫。中身は合言葉で暗号化してあり、この端末でだけ開く */
+window.VAULT=(()=>{
+  const SALT='WmoIhG1mhfOUitbPz3jmHQ==',ITER=600000,META='meta-3f4b6187feb5',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const db=new Promise(r=>{try{const q=indexedDB.open('artQuizKey',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+  const tx=async(m,f)=>{const d=await db;return d?new Promise(r=>{const t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>r(null)}):null};
+  const get=async(n,signal)=>{const r=await fetch('b/'+n+'.bin',{signal});if(!r.ok)throw Error(r.status);return r.arrayBuffer()};
+  const open=async(k,b)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},k,new Uint8Array(b,12))));
+  const derive=async p=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(SALT),iterations:ITER},await crypto.subtle.importKey('raw',new TextEncoder().encode(p.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+  let key=null;
+  const askKey=b=>new Promise(done=>{
+    const box=$('boot'),f=document.createElement('form');f.id='lock';
+    f.innerHTML='<label for="word">合言葉を入れてください(最初の1回だけ)</label><input id="word" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button>開く</button><p id="lockmsg" role="alert"></p>'+(navigator.standalone===false?'<p>先に共有ボタンから「ホーム画面に追加」をして、できたアイコンから開くのがおすすめです。ここで入れた合言葉は、アイコンのほうには引き継がれません。</p>':'');
+    box.querySelector('p').hidden=true;$('bootbar').hidden=true;box.append(f);
+    f.onsubmit=async e=>{e.preventDefault();const m=$('lockmsg'),w=f.querySelector('button');m.textContent='確認しています';w.disabled=true;
+      try{const k=await derive($('word').value),o=await open(k,b);await tx('readwrite',s=>s.put(k,'key'));key=k;f.remove();box.querySelector('p').hidden=false;$('bootbar').hidden=false;done(o)}
+      catch(x){m.textContent='合言葉が違います。もう一度入れてください。';w.disabled=false}}});
+  return async(n,signal)=>{
+    if(n!=='meta')return open(key,await get(n,signal));
+    const b=await get(META);key=await tx('readonly',s=>s.get('key'));
+    if(key)try{return await open(key,b)}catch(e){}
+    return askKey(b)};
+})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>(async()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+
+/* ---------- データの読み込み(1ファイル版は埋め込み、非公開ページ版は d/ から取得) ---------- */
+async function load(n,tick){
+  const e=$('d-'+n);if(e){const o=JSON.parse(e.textContent);e.remove();return o}
+  if(window.VAULT)return VAULT(n);
+  const r=await fetch(`d/${n}.json`);if(!r.ok)throw Error(n);
+  if(!tick||!r.body)return r.json();
+  const rd=r.body.getReader(),c=[];let g=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);tick(g+=value.length)}
+  return JSON.parse(await new Blob(c).text());
+}
+let META;
+for(let i=0;;i++)try{META=await load('meta',n=>$('bootbar').style.setProperty('--p',Math.min(96,n/825565*100)+'%'));break}catch(e){if(i>2){$('boot').querySelector('p').textContent='読み込めませんでした。通信を確認して、開き直してください。';return}await new Promise(r=>setTimeout(r,900*(i+1)))}
+const PIC={},HOLD="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'/%3E#";
+const lazy=(o,k)=>Object.defineProperty(o,'image',{get:()=>PIC[k]||HOLD+k});   // 届くまでは空の額。届いたら paintPics が差しかえる
+function paintPics(){for(const i of document.images){const s=i.getAttribute('src')||'';if(s.startsWith(HOLD)){const p=PIC[s.slice(HOLD.length)];if(p)i.src=p}}}
+const read=k=>k==='artists'?META.artists:META.decks[k];
+
+/* ---------- セット ---------- */
+const DECKS={
+ existing:{name:'既存セット',desc:'西洋と日本の名画',th:'19',room:'#24387a',unit:'作品'},
+ new:{name:'新セット',desc:'グループ1〜14',th:'233',room:'#1f4a40',unit:'作品'},
+ new2:{name:'新セット2',desc:'西洋美術史(教科書の掲載順)',th:'2138',room:'#6e1f2e',unit:'作品'},
+ new3:{name:'新セット3(日本編)',desc:'日本美術史(教科書の掲載順)',th:'3098',room:'#4b3566',unit:'作品'},
+ all:{name:'全部まとめて',desc:'上の4セットから、同じ作品の重なりを除いたもの',th:'45',room:'#2d2d33',unit:'作品'},
+ exam:{name:'4級試験対策',desc:'答えを思い出す一問一答',room:'#75500f',unit:'問'},
+ class3:{name:'3級 西洋',desc:'4択',room:'#1d4a5e',unit:'問',pick:1},
+ class3j:{name:'3級 日本',desc:'4択',room:'#80371f',unit:'問',pick:1},
+ class3b:{name:'3級 美術の基本',desc:'4択',room:'#50521c',unit:'問',pick:1},
+ more:{name:'画家図鑑の代表作',desc:'',room:'#3c4a3a',unit:'作品'}
+};
+const ART=['existing','new','new2','new3'],TEST=['exam','class3','class3j','class3b'];
+const W=new Map(),K={};
+for(const d of [...ART,'more',...TEST]){
+  K[d]=read(d).map((w,i)=>{w.k=d==='exam'?'e'+w.id:String(w.id);w.d=d;w.i=i;W.set(w.k,w);if(w.im)lazy(w,w.same||w.k);return w.k});
+}
+const PEOPLE=read('artists'),BY=new Map(PEOPLE.map(a=>[a.id,a]));for(const a of PEOPLE)lazy(a,'a:'+a.id);
+const sirs={raffaello:['ラファエロ'],eyck:['ファン・エイク'],titian:['ティツィアーノ'],giotto:['ジョット'],millet:['ジャン=フランソワ・ミレー'],rousseau:['アンリ・ルソー'],manet:['エドゥアール・マネ'],david:['ルイ・ダヴィッド'],turner:['ウィリアム・ターナー'],gauguin:['ゴーギャン','ゴーガン'],munch:['ムンク'],goya:['デ・ゴヤ'],leonardo:['ダ・ヴィンチ'],caravaggio:['カラヴァッジョ'],bosch:['ヒエロニムス・ボス'],michelangelo:['ミケランジェロ・ブオ'],lautrec:['ロートレック'],corot:['カミーユ・コロー'],rossetti:['ロセッティ'],gericault:['ジェリコー'],watteau:['ヴァトー'],mondrian:['モンドリアン'],vandyck:['ヴァン・ダイク'],whistler:['ホイッスラー'],shohaku:['曾我蕭白','曽我蕭白'],sesshu:['雪舟'],angelico:['アンジェリコ']};
+for(const a of PEOPLE)a.pat=sirs[a.id]||[a.name];
+K.all=ART.flatMap(d=>K[d]).filter(k=>!W.get(k).dup);
+const SP={weak:{name:'苦手の復習',room:'#8f2a17',unit:'問'},today:{name:'今日の10問',room:'#24387a',unit:'問'},artist:{name:'画家図鑑',room:'#3c4a3a',unit:'問'},find:{name:'作品をさがす',room:'#2d2d33',unit:'件'}};
+const deck=d=>DECKS[d]||SP[d];
+
+/* ---------- 文字 ---------- */
+const plain=t=>(t||'').replace(/<rt>.*?<\/rt>/g,'').replace(/<[^>]+>/g,'');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CIRC='①②③④',strip1=c=>c.replace(/^[①②③④]\s*/,'');
+const fold=t=>t.normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[\s・=\-ー―‐、,.。《》「」『』()]/g,'').replace(/ヴァ/g,'バ').replace(/ヴィ/g,'ビ').replace(/ヴェ/g,'ベ').replace(/ヴォ/g,'ボ').replace(/ヴ/g,'ブ');
+const hay=w=>w.h||(w.h=fold([w.title,w.artist,w.question].map(t=>plain(t)+' '+[...(t||'').matchAll(/<rt>(.*?)<\/rt>/g)].map(m=>m[1]).join('')).join(' ')+' '+(w.era||'')+(w.sect||'')));
+const isQ=w=>!!w.question;
+const ansTitle=w=>w.choices?strip1(w.choices[w.correctIndex]):w.title;
+
+/* ---------- 記録 ---------- */
+const KEY='artQuiz2';
+let S={rec:{},ses:{},opt:{ans:'think',len:0,only:0},day:{d:'',n:0}};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw)S=Object.assign(S,JSON.parse(raw));
+  else for(const id of JSON.parse(localStorage.getItem('artMissed')||'[]'))   // 旧版の苦手を引き継ぐ
+    for(const k of [String(id),'e'+id])if(W.has(k))S.rec[k]={n:1,c:0,b:1,t:0};
+}catch(e){}
+let warned=0;
+let push=()=>{};
+function save(){push();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned++)toast('この端末では記録を保存できません')}}
+const st=k=>{const r=S.rec[k];return !r||!r.n&&!r.b?0:r.b?2:1};               // 0=まだ 1=覚えた 2=苦手
+const tally=ks=>{let a=[0,0,0];for(const k of ks)a[st(k)]++;return a};
+function mark(prev,g){
+  const r=prev?{...prev}:{n:0,c:0,b:0};r.n++;r.t=Date.now();
+  if(g==='ok'){r.c++;if(r.b&&r.c>=2)r.b=0}else{r.c=0;r.b=1}        // 苦手は2回続けて正解で卒業
+  return r;
+}
+const dayN=()=>S.day.d===today()?S.day.n:0;
+
+function merge(a,b){                                              // 2台の記録を合わせる。同じ項目は新しいほうを残す
+  const z=Math.max(a.zero||0,b.zero||0),out={...a,zero:z,rec:{},ses:{},done:{...a.done},met:z?{}:{...b.met,...a.met}};
+  for(const x of [a,b]){
+    for(const k in x.rec||{}){const r=x.rec[k];if(r.t<z)continue;if(!out.rec[k]||r.t>out.rec[k].t)out.rec[k]=r}
+    for(const k in x.done||{})out.done[k]=Math.max(out.done[k]||0,x.done[k]);
+    if(z&&(x.zero||0)===z)Object.assign(out.met,x.met);
+  }
+  for(const x of [a,b])for(const k in x.ses||{}){const s=x.ses[k];if(s.t<z||s.t<=(out.done[k]||0))continue;if(!out.ses[k]||s.t>out.ses[k].t)out.ses[k]=s}
+  const p=a.day||{d:'',n:0},q=b.day||{d:'',n:0};out.day=p.d===q.d?{d:p.d,n:Math.max(p.n,q.n)}:p.d===today()?p:q.d===today()?q:p;
+  return out;
+}
+let picNote='';
+let syncNote=META.chunks?'学習の記録はこの端末に保存されます。':'画像はすべてこのファイルに入っています。学習の記録はこの端末のブラウザに保存されます。念のための控えには書き出しを使ってください。';
+
+/* ---------- 部品 ---------- */
+function ask(msg,yes){return new Promise(r=>{const d=$('ask');$('askmsg').textContent=msg;$('askyes').textContent=yes;const end=v=>{d.close();r(v)};$('askyes').onclick=()=>end(true);$('askno').onclick=()=>end(false);d.oncancel=e=>{e.preventDefault();end(false)};d.showModal()})}
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const bar=([n,k,b])=>{const t=n+k+b||1;return `<div class="bar" aria-hidden="true"><i style="width:${k/t*100}%"></i><i style="width:${b/t*100}%"></i></div>`};
+const BACK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',FIND='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>';
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+const seg=(name,cur,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-seg="${name}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
+function label(w){
+  const cap=isQ(w)&&w.artist?`<p class="sp">${w.artist}</p>`:'';
+  if(isQ(w))return `<div class="lab"><h2>${ansTitle(w)}</h2>${cap}</div>`;
+  return `<div class="lab">${w.artist?`<p class="who">${w.artist}</p>`:''}<h2>${w.title}</h2>
+  <p class="sp">${esc([w.era,w.life].filter(Boolean).join('／'))}</p><p class="sp">${esc(w.detail||'')}</p>
+  ${w.workTrivia?`<h3>作品について</h3><p>${esc(w.workTrivia)}</p>`:''}${w.artistTrivia?`<h3>作家について</h3><p>${esc(w.artistTrivia)}</p>`:''}</div>`;
+}
+const expl=(w,perm)=>w.explanation?`<div class="lab"><h3>解説</h3><p>${esc(perm?w.explanation.replace(/[①②③④]/g,c=>CIRC[perm.indexOf(CIRC.indexOf(c))]):w.explanation)}</p></div>`:'';
+
+/* ---------- 画面の移動(ブラウザの「戻る」に対応) ---------- */
+let idx=0,route=location.hash;                                      // 行き先は state にも持つ(URLを変えられない枠の中でも動くように)
+function put(m,h){route=h;const s={i:idx,h};try{history[m](s,'',h)}catch(e){try{history[m](s,'')}catch(e){}}render()}
+function go(h){idx++;put('pushState',h)}
+function swap(h){put('replaceState',h)}
+function back(h){
+  if(!(history.state&&history.state.i>0))return swap(h||'#/');
+  const r=route;history.back();setTimeout(()=>{if(route===r)swap(h||'#/')},700);   // 履歴が効かない枠の中でも閉じ込められない
+}
+addEventListener('popstate',()=>{const s=history.state;idx=(s&&s.i)||0;route=s&&s.h||location.hash;render()});
+const pos=new Map();let cur='';
+function render(){
+  pos.set(cur,scrollY);
+  const h=route||'#/',[,a='',b='']=h.split('/');
+  if($('zoom').open)$('zoom').close();
+  const v={'':home,a:artistView,d:deckView,play:playView,done:doneView,l:listView,w:workView}[a]||home;
+  const id=v(decodeURIComponent(b));
+  for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
+  document.body.style.overflow=id==='v-play'?'hidden':'';
+  cur=h;scrollTo(0,id==='v-play'||a==='w'||a==='a'&&b?0:pos.get(h)||0);
+}
+const paint=(e,d)=>e.style.setProperty('--room',deck(d).room);
+
+/* ---------- 出題をつくる ---------- */
+function start(d,mode,keys,title,pick){
+  if(!keys.length)return;
+  const slot=mode==='seq'?d:d+'~';
+  S.ses[slot]={slot,d,mode,title,keys,pos:0,res:{},x:{},pick:!!pick,t:Date.now()};
+  S.cur=slot;save();go('#/play');
+}
+const latest=()=>Object.values(S.ses).filter(s=>s.keys.some(k=>W.has(k))).sort((a,b)=>b.t-a.t)[0];
+const cut=ks=>S.opt.len?ks.slice(0,S.opt.len):ks;
+const pickOf=d=>!!DECKS[d]&&!DECKS[d].pick&&d!=='exam'||!DECKS[d]?S.opt.ans==='pick':false;
+function options(w){                                              // 近い時代の作品から選択肢を3つ選ぶ
+  const same=K[w.d].map(k=>W.get(k)).filter(v=>v!==w&&!!v.artist===!!w.artist&&plain(v.title)!==plain(w.title)&&(!w.artist||plain(v.artist)!==plain(w.artist)));
+  same.sort((a,b)=>Math.abs(a.i-w.i)-Math.abs(b.i-w.i));
+  const out=[w.k],used=new Set();
+  for(const v of shuffle(same.slice(0,14)).concat(same.slice(14))){
+    const u=plain(v.artist||v.title);if(used.has(u))continue;used.add(u);out.push(v.k);if(out.length===4)break;
+  }
+  return shuffle(out);
+}
+function todays(){
+  const weak=shuffle(K.all.filter(k=>st(k)===2)).slice(0,4);
+  const fresh=shuffle(K.all.filter(k=>st(k)===0)).slice(0,10-weak.length);
+  let ks=[...weak,...fresh];
+  if(ks.length<10)ks=ks.concat(K.all.filter(k=>!ks.includes(k)).sort((a,b)=>(S.rec[a]?.t||0)-(S.rec[b]?.t||0)).slice(0,10-ks.length));
+  return shuffle(ks);
+}
+const EVERY=[...ART,'more',...TEST].flatMap(d=>K[d]);
+const allWeak=()=>EVERY.filter(k=>st(k)===2);
+
+/* ---------- ホーム ---------- */
+function home(){
+  const v=$('v-home'),s=latest(),T=tally(EVERY);
+  const day=Math.floor(Date.now()/864e5),pw=s?W.get(s.keys[s.pos]):null;
+  const w=pw&&pw.image?pw:W.get(K.all[day*37%K.all.length]);
+  v.style.setProperty('--room',s?deck(s.d).room:DECKS[w.d].room);
+  const row=d=>{const D=DECKS[d],t=tally(K[d]),im=W.get(D.th||K[d].find(k=>W.get(k).image));
+    return `<button class="row" data-go="#/d/${d}" style="--room:${D.room}"><span class="th"><img src="${im.image}" alt=""></span><span><b>${D.name}</b><small>${D.desc}</small>${bar(t)}<small class="num">覚えた ${t[1]} / ${K[d].length}${D.unit}${t[2]?`・苦手 ${t[2]}`:''}</small></span></button>`};
+  v.innerHTML=`<div class="lead"><div class="in">
+   <button class="hang" data-act="${s?'resume':'today'}" aria-label="${s?'続きから始める':'今日の10問を始める'}"><img src="${w.image}" alt=""></button>
+   <div><h1>この絵は誰の何?</h1><p class="num">${s?`${esc(s.title)}の途中です(${s.pos+1} / ${s.keys.length})`:'作者名と作品名を思い出してください。'}</p>
+   <div class="acts">${s?`<button class="b inv" data-act="resume" data-slot="${s.slot}">続きから始める</button>`:''}<button class="b ${s?'ghost':'inv'}" data-act="today">今日の10問を始める</button></div></div>
+  </div></div>
+  <div class="in"><p class="picnote num" id="picnote" ${picNote?'':'hidden'}>${picNote}</p><div class="tot num"><span><b>${T[1]}</b>覚えた</span><span><b>${T[2]}</b>苦手</span><span><b>${T[0]}</b>未回答</span><span><b>${dayN()}</b>今日の回答</span></div>
+  <div class="go" style="margin-top:18px"><div class="two"><button class="b" data-go="#/l/find">${FIND}作品をさがす</button><button class="b ng" data-act="weak" ${T[2]?'':'disabled'}>苦手を復習(${T[2]})</button></div></div>
+  <div class="grp"><h2>画家図鑑</h2><p class="hint">肖像画、紹介、面白エピソード、代表作。西洋と日本の${PEOPLE.length}人</p><div class="faces">${shelf().map(a=>face(a)).join('')}<button class="face more" data-go="#/a"><span>${PEOPLE.length}人の<br>目次を見る</span></button></div></div>
+  <div class="cols"><div class="grp"><h2>絵を見て答える</h2>${[...ART,'all'].map(row).join('')}</div><div class="grp"><h2>検定対策</h2>${TEST.map(row).join('')}</div></div>
+  <div class="foot"><p id="where2">${syncNote}</p><div><button class="link" data-act="export">記録を書き出す</button><button class="link" data-act="import">記録を読み込む</button><button class="link" data-act="reset">記録をすべて消す</button></div></div></div>`;
+  return 'v-home';
+}
+
+/* ---------- 画家図鑑 ---------- */
+const wb=n=>n.replace(/([・=])/g,'$1<wbr>');
+let AF='all';
+const metA=a=>!!(S.met&&S.met[a.id]);
+function shelf(){const r=Math.floor(Date.now()/864e5)*7%PEOPLE.length,q=[...PEOPLE.slice(r),...PEOPLE.slice(0,r)];return [...q.filter(a=>!metA(a)),...q.filter(metA)].slice(0,8)}
+const last=n=>{const s={leonardo:'レオナルド',rembrandt:'レンブラント',michelangelo:'ミケランジェロ',raffaello:'ラファエロ',titian:'ティツィアーノ',eyck:'ファン・エイク',greco:'エル・グレコ',caravaggio:'カラヴァッジョ',lautrec:'ロートレック',rousseau:'ルソー',goya:'ゴヤ',gogh:'ゴッホ',giotto:'ジョット',vandyck:'ヴァン・ダイク',watteau:'ヴァトー'};return s[n.id]||n.name.split(/[・=]/).pop()};
+const face=a=>`<button class="face" data-go="#/a/${a.id}"><img src="${a.image}" alt="" loading="lazy"><b>${last(a)}</b></button>`;
+const face2=a=>face(a).replace('</b>',`</b><small>${a.style.replace(/[(〜].*/,'')}</small>`);
+const strip=t=>plain(t).replace(/＝/g,'=');
+const worksOf=a=>{const ks=EVERY.filter(k=>{const w=W.get(k);return !isQ(w)&&w.artist&&!w.dup&&whoIs(w)===a});return [...new Set([...a.works,...ks])]};
+const whoIs=w=>w.artist&&!isQ(w)?PEOPLE.find(a=>a.pat.some(p=>strip(w.artist).includes(p))):null;
+function artistView(id){
+  const a=BY.get(id),v=$('v-artist');v.style.setProperty('--room',SP.artist.room);
+  if(!a){
+    const L2=PEOPLE.filter(p=>AF==='all'||(AF==='jp')===!!p.jp),g=[...new Set(L2.map(p=>p.grp))],n=PEOPLE.filter(metA).length;
+    v.innerHTML=`<div class="top"><div class="in"><div class="nav"><button class="ic" data-act="back" aria-label="戻る">${BACK}</button></div><h1>画家図鑑</h1><p style="margin-top:8px">気になる顔から開いてください。</p><div class="bar"><i style="width:${n/PEOPLE.length*100}%"></i></div><p class="key num">会った画家 ${n} / ${PEOPLE.length}人</p></div></div>
+    <div class="in" style="padding-bottom:50px"><div style="max-width:420px;margin-top:20px">${seg('af',AF,[['all','すべて'],['west','西洋'],['jp','日本']])}</div>${g.map(x=>`<div class="grp"><h2>${x}</h2><div class="people">${L2.filter(p=>p.grp===x).map(p=>`<button class="pp" data-go="#/a/${p.id}"><img src="${p.image}" alt="" loading="lazy"><span><b>${wb(p.name)}</b><small class="num">${p.life} ${p.land}${metA(p)?'・会った':''}</small><small class="sty">${p.style}</small><small class="one">${p.one}</small></span></button>`).join('')}</div></div>`).join('')}</div>`;
+    return 'v-artist';
+  }
+  S.met=S.met||{};if(!S.met[a.id]){S.met[a.id]=1;save()}
+  const i=PEOPLE.indexOf(a),n=worksOf(a),p=PEOPLE[i-1],q=PEOPLE[i+1];ctx=a.works;
+  v.innerHTML=`<div class="top"><div class="in"><div class="nav"><button class="ic" data-act="back" aria-label="戻る">${BACK}</button><b style="text-align:center;font-weight:600;font-size:15px">画家図鑑</b><button class="ic" data-a="${p?p.id:''}" ${p?'':'disabled'} aria-label="前の画家">${BACK}</button><button class="ic" data-a="${q?q.id:''}" ${q?'':'disabled'} aria-label="次の画家"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="hero"><figure><img src="${a.image}" alt="${a.name}" data-act="zoom"><figcaption>${a.cap}</figcaption></figure><div><h1>${wb(a.name)}</h1><p class="num">${a.life}・${a.land}</p><p class="say">${a.one}</p><dl class="fact"><div><dt>様式</dt><dd>${a.style}</dd></div><div><dt>最盛期</dt><dd class="num">${a.peak}</dd></div>${a.team?`<div><dt>グループ</dt><dd>${a.team}</dd></div>`:''}</dl></div></div></div></div>
+  <div class="in bio"><div><p class="lead2">${a.intro}</p>
+   <h2>面白エピソード</h2>${a.eps.map(([t,x])=>`<div class="ep"><h3>${t}</h3><p>${x}</p></div>`).join('')}
+   <h2>見分けるコツ</h2><p>${a.tip}</p></div>
+  <div><h2>代表作</h2><div class="wk">${a.works.map(k=>{const w=W.get(k);return `<button class="it" data-go="#/w/${k}"><img src="${w.image}" alt=""><b>${w.title}</b><small>${w.detail.split('、').find(x=>/^\d{3,4}/.test(x)&&!/cm/.test(x))||''}</small></button>`}).join('')}</div>
+   <div class="go" style="margin-top:22px"><button class="b main" data-act="testa" data-id="${a.id}">この画家の作品で腕だめし(${n.length}問)</button>${q?`<button class="b" data-a="${q.id}">次は${last(q)}</button>`:'<button class="b" data-act="back">目次に戻る</button>'}</div></div></div>
+  <div class="in ties">${a.rel.length?`<h2>つながりのある人</h2><div class="people">${a.rel.map(([k,t])=>{const p=BY.get(k);return `<button class="pp" data-go="#/a/${k}"><img src="${p.image}" alt="" loading="lazy"><span><b>${wb(p.name)}</b><small class="one">${t}</small></span></button>`}).join('')}</div>`:''}
+  ${a.same.length?`<h2>同じ時期に活躍した画家</h2><div class="faces">${a.same.map(k=>face2(BY.get(k))).join('')}</div>`:''}
+  ${a.over.length?`<h2>そのころ${a.jp?'西洋':'日本'}では</h2><div class="faces">${a.over.map(k=>face2(BY.get(k))).join('')}</div>`:''}</div>`;
+  return 'v-artist';
+}
+
+/* ---------- セットの画面 ---------- */
+function sections(d){
+  const out=[];
+  K[d].forEach((k,i)=>{const w=W.get(k),n=d==='all'?DECKS[w.d].name+' '+w.sect:w.sect,l=out[out.length-1];if(l&&l.n===n)l.ks.push(k);else out.push({n,i,ks:[k]})});
+  return out;
+}
+function deckView(d){
+  if(!DECKS[d])return home();
+  const D=DECKS[d],v=$('v-deck'),ks=K[d],t=tally(ks),painting=!D.pick&&d!=='exam';paint(v,d);
+  const ss=[S.ses[d],S.ses[d+'~']].filter(Boolean).sort((a,b)=>b.t-a.t),o=S.opt;
+  const lens=[10,20,50].filter(n=>n<ks.length).map(n=>[n,n+'問']).concat([[0,'全部']]);
+  v.innerHTML=`<div class="top"><div class="in"><div class="nav"><button class="ic" data-act="back" aria-label="戻る">${BACK}</button><b></b><button class="ic" data-go="#/l/${d}" aria-label="一覧とさがす">${FIND}</button></div>
+  <h1>${D.name}</h1>${bar(t)}<div class="key num"><span>覚えた ${t[1]}</span><span class="w">苦手 ${t[2]}</span><span class="n">未回答 ${t[0]}</span></div></div></div>
+  <div class="in setup"><div class="go" style="align-content:start">
+   ${ss.map((s,i)=>`<button class="b ${i?'':'main'}" data-act="resume" data-slot="${s.slot}">続きから<small class="num">${esc(s.sub||MODE[s.mode]||'')} ${s.pos+1} / ${s.keys.length}</small></button>`).join('')}
+   <div class="two"><button class="b ${ss.length?'':'main'}" data-start="seq">最初から順番に</button><button class="b ${ss.length?'':'main'}" data-start="rand">ランダム</button></div>
+   <div class="two"><button class="b ng" data-start="weak" ${t[2]?'':'disabled'}>苦手だけ(${t[2]})</button><button class="b" data-start="fresh" ${t[0]?'':'disabled'}>未回答だけ(${t[0]})</button></div>
+   <button class="b" data-go="#/l/${d}">一覧を見る</button>
+   ${painting?`<div class="fld" style="margin-top:12px"><span>答え方</span>${seg('ans',o.ans,[['think','思い出す'],['pick','4択']])}</div>`:''}
+   <div class="fld" style="margin-top:8px"><span>問題数</span>${seg('len',lens.some(l=>l[0]===o.len)?o.len:0,lens)}<p class="hint">「ランダム」「苦手だけ」「未回答だけ」で一度に出す数です。</p></div>
+  </div>
+  <div><p class="h">途中から始める</p><div style="margin:8px 0 6px">${seg('only',o.only,[[0,'選んだ所から最後まで'],[1,'選んだ所だけ']])}</div>
+   ${sections(d).map((s,i)=>`<button class="sec" data-sec="${i}"><b>${esc(s.n)}</b><small class="num">${s.i+1}${D.unit==='問'?'問目':'作品目'}から・${s.ks.length}${D.unit}</small>${bar(tally(s.ks))}</button>`).join('')}
+  </div></div>`;
+  v.dataset.d=d;return 'v-deck';
+}
+const MODE={seq:'順番',rand:'ランダム',weak:'苦手だけ',fresh:'未回答だけ',again:'もう一度'};
+function begin(d,mode){
+  const ks=K[d],n=DECKS[d].name;let q;
+  if(mode==='seq')q=ks;else if(mode==='rand')q=cut(shuffle(ks));
+  else if(mode==='weak')q=cut(shuffle(ks.filter(k=>st(k)===2)));else q=cut(ks.filter(k=>st(k)===0));
+  start(d,mode,[...q],n,pickOf(d));
+}
+
+/* ---------- 出題 ---------- */
+let Q=null,open=false;
+function playView(){
+  Q=S.ses[S.cur];
+  if(!Q){return home()}
+  Q.keys=Q.keys.filter(k=>W.has(k));if(Q.pos>=Q.keys.length)Q.pos=0;
+  paint($('v-play'),Q.d);open=false;draw();return 'v-play';
+}
+const mode4=w=>w.choices||(Q.pick&&!isQ(w));
+function draw(){
+  const p=Q.pos,w=W.get(Q.keys[p]),r=Q.res[p],four=mode4(w),shown=!!r||open;
+  $('cnt').textContent=`${p+1} / ${Q.keys.length}`;
+  $('where').textContent=DECKS[Q.d]?`${Q.title}${w.sect&&!/問目$/.test(w.sect)?'・'+w.sect:''}`:`${Q.title}・${w.d==='more'?'代表作':DECKS[w.d].name}`;
+  $('meter').style.width=Object.keys(Q.res).length/Q.keys.length*100+'%';
+  $('pv').disabled=!p;$('nx').disabled=!r||p>=Q.keys.length-1;
+  const f=$('floor');f.className='floor'+(w.image?'':' noimg')+(four?' q4':'');f.dataset.s=shown?'read':four?'choose':'look';
+  if(w.image)$('pic').src=w.image;
+  if(four&&!Q.x[p]){Q.x[p]=w.choices?shuffle([0,1,2,3]):options(w);save()}
+  const x=Q.x[p],q=isQ(w)?w.question:'この絵は誰の何?';
+  const txt=(o,i)=>{if(w.choices)return strip1(w.choices[o]);const v=W.get(o);return v.artist?`<span>${plain(v.title)}<small>${plain(v.artist)}</small></span>`:plain(v.title)};
+  const right=four?(w.choices?x.indexOf(w.correctIndex):x.indexOf(w.k)):-1;
+  let h='',b='';
+  if(!shown){
+    h=`<p class="ask ${plain(q).length>26?'long':''}">${q}</p>`;
+    if(four)h+=`<div class="opts">${x.map((o,i)=>`<button class="opt" data-pick="${i}"><i>${CIRC[i]}</i><span>${txt(o,i)}</span></button>`).join('')}</div>`;
+    else b=`<button class="b main" data-do="show">答えを見る<kbd>Space</kbd></button>`;
+  }else if(four){
+    const good=r.g==='ok';
+    h=`<p class="verd ${r.g}">${good?'正解':'不正解'}</p>`;
+    if(w.choices)h+=`<p class="sq">${w.question}</p><ul class="res">${x.map((o,i)=>`<li class="${i===right?'t':i===r.p?'f':''}"><span>${CIRC[i]}</span><span>${txt(o,i)}</span><span>${i===right?'正解':i===r.p?'あなたの答え':''}</span></li>`).join('')}</ul>${w.artist?`<p class="sq" style="margin:10px auto 0">${w.artist}</p>`:''}${expl(w,x)}`;
+    else{if(!good){const v=W.get(x[r.p]);h=`<p class="verd ng">不正解<small>あなたの答え: ${plain(v.title)}${v.artist?' / '+plain(v.artist):''}</small></p>`}h+=label(w)}
+    b=`<button class="b main" data-do="next">${p<Q.keys.length-1?'次の問題へ':'結果を見る'}<kbd>Space</kbd></button>`;
+  }else{
+    h=(isQ(w)?`<p class="sq">${w.question}</p>`:'')+label(w)+expl(w);
+    b=`<button class="b ng ${r&&r.g==='ng'?'on':''}" data-do="ng">わからなかった<kbd>1</kbd></button><button class="b ok ${r&&r.g==='ok'?'on':''}" data-do="ok">わかった<kbd>2</kbd></button>`;
+  }
+  $('panel').innerHTML=h;$('panel').scrollTop=0;$('dockin').innerHTML=b;$('dock').hidden=!b;
+}
+function grade(g,p){
+  const i=Q.pos,k=Q.keys[i],r=Q.res[i],prev=r?r.prev:S.rec[k]||null;   // 答え直しても二重に数えない
+  Q.res[i]={g,p,prev};S.rec[k]=mark(prev,g);Q.t=Date.now();
+  if(!r)S.day=S.day.d===today()?{d:S.day.d,n:S.day.n+1}:{d:today(),n:1};
+  save();
+}
+function pick(i){
+  const w=W.get(Q.keys[Q.pos]);if(Q.res[Q.pos])return;
+  const x=Q.x[Q.pos];grade((w.choices?x[i]===w.correctIndex:x[i]===w.k)?'ok':'ng',i);draw();
+}
+function step(n){
+  const p=Q.pos+n;if(p<0)return;open=false;
+  if(p>=Q.keys.length){finish();return}
+  Q.pos=p;Q.t=Date.now();save();draw();
+}
+let D0=null;
+function finish(){D0={d:Q.d,title:Q.title,mode:Q.mode,pick:Q.pick,keys:Q.keys,miss:Q.keys.filter((k,i)=>Q.res[i]?.g==='ng'),ok:Object.values(Q.res).filter(r=>r.g==='ok').length};delete S.ses[Q.slot];(S.done=S.done||{})[Q.slot]=Date.now();save();swap('#/done')}
+function doing(a){
+  if(a==='show'){open=true;draw()}
+  else if(a==='next')step(1);
+  else{grade(a);step(1)}
+}
+
+/* ---------- 結果 ---------- */
+const mini=k=>{const w=W.get(k);return `<button class="row${w.image?'':' nt'}" data-go="#/w/${k}" style="--room:${DECKS[w.d].room}">${w.image?`<span class="th"><img src="${w.image}" alt=""></span>`:''}<span><b>${plain(ansTitle(w))}</b><small>${isQ(w)?plain(w.question).slice(0,60):plain(w.artist)||w.era}</small></span></button>`};
+function doneView(){
+  if(!D0)return home();
+  const v=$('v-done'),n=D0.keys.length,m=D0.miss.length;paint(v,D0.d);ctx=D0.miss;
+  v.innerHTML=`<div class="top"><div class="in" style="padding-top:34px"><p>${esc(D0.title)}・${MODE[D0.mode]||''}</p><p class="score num">${D0.ok}<small> / ${n}</small></p><p style="margin-top:12px">${m?`${m}問が苦手に入りました。2回続けて答えられると外れます。`:'全問わかりました。'}</p></div></div>
+  <div class="in setup"><div class="go" style="align-content:start">${m?`<button class="b main" data-act="again">間違えた${m}問をもう一度</button>`:''}<button class="b ${m?'':'main'}" data-act="${DECKS[D0.d]?'todeck':D0.d==='artist'?'people':'today'}">${DECKS[D0.d]?'セットに戻る':D0.d==='artist'?'画家の目次へ':'もう10問'}</button><button class="b" data-act="home">ホームへ</button></div>
+  <div>${m?`<p class="h">わからなかった問題</p>${D0.miss.slice(0,60).map(mini).join('')}${m>60?`<p class="hint" style="margin-top:12px">ほか${m-60}問は「苦手だけ」で復習できます。</p>`:''}`:''}</div></div>`;
+  return 'v-done';
+}
+
+/* ---------- 一覧とさがす ---------- */
+let L={d:'',f:'0'},ctx=[],io=null;
+function listView(d){
+  if(!deck(d))d='find';
+  if(L.d!==d){L={d,f:'0'};$('q').value=''}
+  $('q').placeholder=d==='find'?'作品名・作者名・時代でさがす':deck(d).name+'の中をさがす';
+  $('filt').innerHTML=seg('filt',L.f,[['0','すべて'],['2','苦手'],['3','未回答'],['1','覚えた']]).replace(/^<div[^>]*>|<\/div>$/g,'');
+  fill();return 'v-list';
+}
+function fill(){
+  const q=fold($('q').value),src=L.d==='find'?EVERY:K[L.d],words=$('q').value.trim().split(/\s+/).map(fold).filter(Boolean);
+  const ks=src.filter(k=>(L.f==='0'||st(k)===(L.f==='3'?0:+L.f))&&(!q||words.every(x=>hay(W.get(k)).includes(x))));
+  ctx=ks;const box=$('cat');box.textContent='';if(io)io.disconnect();
+  io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.src=W.get(e.target.dataset.k).image;io.unobserve(e.target)}},{rootMargin:'600px'});
+  if(!ks.length){box.innerHTML='<p class="none">見つかりません。言葉を短くするか、上の「すべて」を選んでください。</p>';return}
+  let last='',h='';
+  for(const k of ks){
+    const w=W.get(k),s=L.d==='find'||L.d==='all'?DECKS[w.d].name:w.sect;
+    if(s!==last){h+=`<h2>${esc(s)}</h2>`;last=s}
+    const c=['','k1','b1'][st(k)];
+    h+=w.choices?`<button class="it tx ${c}" data-go="#/w/${k}"><b>${plain(w.question)}</b><small>${strip1(w.choices[w.correctIndex])}</small></button>`
+      :`<button class="it ${c}" data-go="#/w/${k}"><span class="pic"><img data-k="${k}" alt=""></span><b>${w.title}</b><small>${isQ(w)?'':plain(w.artist)}</small></button>`;
+  }
+  box.innerHTML=h;for(const i of box.querySelectorAll('img[data-k]'))io.observe(i);
+}
+
+/* ---------- 作品ページ ---------- */
+function workView(k){
+  const w=W.get(k);if(!w)return home();
+  if(!ctx.includes(k))ctx=K[w.d];
+  const v=$('v-work'),i=ctx.indexOf(k),b=st(k)===2,who=whoIs(w);paint(v,w.d);
+  v.innerHTML=`<div class="top" style="padding-bottom:0"><div class="in" style="padding-bottom:0"><div class="nav"><button class="ic" data-act="back" aria-label="戻る">${BACK}</button><b style="text-align:center;font-weight:600;font-size:15px">${DECKS[w.d].name}</b><button class="ic" data-w="${ctx[i-1]||''}" ${i>0?'':'disabled'} aria-label="前の作品">${BACK}</button><button class="ic" data-w="${ctx[i+1]||''}" ${i>=0&&i<ctx.length-1?'':'disabled'} aria-label="次の作品"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div></div>
+  ${w.image?`<div class="wall"><img src="${w.image}" alt="${esc(plain(ansTitle(w)))}" data-act="zoom"></div>`:''}
+  <div class="in page">${isQ(w)?`<p class="sq">${w.question}</p>`:''}${w.choices?`<ul class="res">${w.choices.map((c,j)=>`<li class="${j===w.correctIndex?'t':''}"><span>${CIRC[j]}</span><span>${strip1(c)}</span><span>${j===w.correctIndex?'正解':''}</span></li>`).join('')}</ul>${w.artist?`<p class="sq" style="margin-top:10px">${w.artist}</p>`:''}`:label(w)}${expl(w)}
+  <div class="go">${who?`<button class="b" data-go="#/a/${who.id}"><img class="mini" src="${who.image}" alt="">${last(who)}はどんな人?</button>`:''}${w.d==='more'?'':`<button class="b main" data-act="fromhere" data-k="${k}">ここから順番に始める</button>`}<button class="b ${b?'':'ng'}" data-act="weakset" data-k="${k}">${b?'苦手から外す':'苦手に入れる'}</button></div></div>`;
+  return 'v-work';
+}
+
+/* ---------- 拡大 ---------- */
+function zoom(src){$('zimg').src=src;$('zoom').classList.remove('big');$('zoom').showModal()}
+$('zimg').onclick=e=>{const z=$('zoom'),p=$('pan'),r=p.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+  if(z.classList.toggle('big')){p.scrollLeft=(p.scrollWidth-r.width)*fx;p.scrollTop=(p.scrollHeight-r.height)*fy}};
+$('zclose').onclick=()=>$('zoom').close();
+
+/* ---------- 操作 ---------- */
+const ACT={
+  back:()=>back(),home:()=>{idx=0;swap('#/')},
+  resume:e=>{S.cur=e.dataset.slot||latest().slot;go('#/play')},
+  today:()=>start('today','again',todays(),'今日の10問',S.opt.ans==='pick'),
+  weak:()=>start('weak','weak',shuffle(allWeak()),'苦手の復習',S.opt.ans==='pick'),
+  again:()=>start(D0.d,'again',shuffle(D0.miss),D0.title,D0.pick),
+  people:()=>swap('#/a'),
+  testa:e=>{const a=BY.get(e.dataset.id);start('artist','again',shuffle(worksOf(a)),last(a)+'の作品')},
+  todeck:()=>swap('#/d/'+D0.d),
+  zoom:e=>zoom(e.src),
+  fromhere:e=>{const w=W.get(e.dataset.k);start(w.d,'seq',K[w.d].slice(w.i),DECKS[w.d].name,pickOf(w.d))},
+  weakset:e=>{const k=e.dataset.k,r=S.rec[k]||{n:0,c:0,b:0,t:0};S.rec[k]={...r,b:r.b?0:1,c:0,t:Date.now()};save();workView(k);toast(st(k)===2?'苦手に入れました':'苦手から外しました')},
+  export:async()=>{const dl=window.claude&&await claude.use('downloads').catch(()=>null);if(dl){try{await dl.save({filename:`art-quiz-記録-${today()}.json`,data:new Blob([JSON.stringify(S)],{type:'application/json'})})}catch(e){}return}
+    const nm=`art-quiz-記録-${today()}.json`;try{const f=new File([JSON.stringify(S)],nm,{type:'application/json'});if(window.VAULT&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`art-quiz-記録-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
+  import:()=>$('imp').click(),
+  reset:async()=>{if(await ask('覚えた・苦手・途中の問題の記録をすべて消します。元に戻せません。','すべて消す')){S.rec={};S.ses={};S.met={};S.day={d:'',n:0};S.zero=Date.now();save();home();toast('記録を消しました')}}
+};
+$('imp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!o||typeof o.rec!=='object'||typeof o.ses!=='object')throw 0;
+    if(!await ask(`この記録(${Object.keys(o.rec).length}問分)を、今の記録に合わせます。同じ問題は新しいほうを残します。`,'読み込む'))return;
+    for(const k in o.rec)if(!o.rec[k].t)o.rec[k].t=1;
+    S=merge(S,{...o,zero:S.zero});save();home();toast('記録を読み込みました')
+  }catch(x){toast('このファイルは読み込めませんでした')}
+};
+addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-act],[data-start],[data-sec],[data-seg],[data-pick],[data-do],[data-w],[data-a]');if(!t||t.disabled)return;
+  const s=t.dataset;
+  if(s.go)go(s.go);
+  else if(s.act)ACT[s.act](t);
+  else if(s.start)begin($('v-deck').dataset.d,s.start);
+  else if(s.sec!==undefined&&t.className==='sec'){const d=$('v-deck').dataset.d,x=sections(d)[+s.sec];start(d,'seq',S.opt.only?x.ks:K[d].slice(x.i),DECKS[d].name,pickOf(d))}
+  else if(s.seg){
+    if(s.seg==='af'){AF=s.v;artistView('')}
+    else if(s.seg==='filt'){L.f=s.v;for(const b of $('filt').children)b.setAttribute('aria-pressed',b===t);fill();scrollTo(0,0)}
+    else{S.opt[s.seg]=s.seg==='ans'?s.v:+s.v;save();for(const b of t.parentNode.children)b.setAttribute('aria-pressed',b===t)}
+  }
+  else if(s.pick)pick(+s.pick);
+  else if(s.do)doing(s.do);
+  else if(s.w)swap('#/w/'+s.w);
+  else if(s.a)swap('#/a/'+s.a);
+});
+$('stage').onclick=()=>zoom($('pic').src);
+$('quit').onclick=()=>back(DECKS[Q.d]?'#/d/'+Q.d:Q.d==='artist'?'#/a':'#/');
+$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+$('listback').onclick=()=>back();
+let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{fill();scrollTo(0,0)},140)};
+addEventListener('keydown',e=>{
+  if($('v-play').hidden||$('zoom').open||e.ctrlKey||e.metaKey||e.altKey)return;
+  const w=W.get(Q.keys[Q.pos]),r=Q.res[Q.pos],four=mode4(w),k=e.key;
+  if(k===' '||k==='Enter'){
+    if(k==='Enter'&&e.target.closest('button'))return;
+    e.preventDefault();if(four){if(r)step(1)}else if(!open&&!r)doing('show');
+  }else if(four&&!r&&/^[1-4]$/.test(k)&&Q.x[Q.pos][k-1]!==undefined)pick(k-1);
+  else if(!four&&(open||r)&&(k==='1'||k==='2'))doing(k==='1'?'ng':'ok');
+  else if(k==='ArrowLeft')step(-1);
+  else if(k==='ArrowRight'&&r&&Q.pos<Q.keys.length-1)step(1);
+  else if(k==='Escape')$('quit').click();
+});
+if(history.state&&history.state.h){idx=history.state.i;route=history.state.h}
+render();$('boot').remove();
+
+/* ---------- 絵を読み込む ---------- */
+if(!META.chunks){for(const d of [...ART,'more','artists',...TEST])Object.assign(PIC,await load('i-'+d));paintPics()}   // 1ファイル版
+else{
+  // 約200KBずつの小さなファイル。画面に出ている絵 → 次の問題 → 残り の順。読んだものは端末(IndexedDB)に残し、次からは通信しない
+  const C=META.chunks,AT=new Map(),left=new Set(C.keys()),bar=$('pics'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  C.forEach((c,i)=>c.k.forEach(k=>AT.set(k,i)));
+  const box=await Promise.race([wait(2500),new Promise(r=>{try{const q=indexedDB.open('artQuizPics',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})])||null;
+  const tx=(m,f)=>new Promise(r=>{try{const t=box.transaction('c',m),q=f(t.objectStore('c'));t.oncomplete=()=>r(q?q.result:true);t.onerror=t.onabort=()=>r(null)}catch(e){r(null)}});
+  let kept=0,bad=0,wake=()=>{};
+  const show=()=>{const d=C.length-left.size;bar.style.width=Math.max(2,d/C.length*100)+'%';bar.hidden=!left.size;
+    picNote=left.size?(bad>2?'絵を読み込めません。電波を確認してください。自動でやり直します。':`絵を読み込み中 ${d} / ${C.length}`):kept===C.length?'絵はすべてこの端末に保存しました。'+(window.VAULT&&navigator.serviceWorker&&navigator.serviceWorker.controller?'電波がなくても開けます。':''):'';
+    const e=$('picnote');if(e){e.textContent=picNote;e.hidden=!picNote}};
+  const got=(i,o)=>{Object.assign(PIC,o);left.delete(i);paintPics();show()};
+  const pick=()=>{   // いま必要なものを選ぶ
+    for(const m of document.images){const x=m.getAttribute('src')||'';if(!x.startsWith(HOLD))continue;const i=AT.get(x.slice(HOLD.length));if(!left.has(i)||busy.has(i))continue;
+      const r=m.getBoundingClientRect();if(r.width&&r.bottom>-200&&r.top<innerHeight*1.6)return i}
+    if(Q&&!$('v-play').hidden)for(const k of Q.keys.slice(Q.pos,Q.pos+8)){const w=W.get(k),i=AT.get(w.same||w.k);if(left.has(i)&&!busy.has(i))return i}
+    for(const i of left)if(!busy.has(i))return i;
+    return -1};
+  const busy=new Set();
+  const fetch1=async i=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);try{if(window.VAULT)return await VAULT('p-'+C[i].f,ac.signal);const r=await fetch(`d/p-${C[i].f}.json`,{signal:ac.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+  const work=async()=>{while(left.size){const i=pick();if(i<0){await wait(300);continue}
+    busy.add(i);
+    try{const o=await fetch1(i);bad=0;got(i,o);if(box&&await tx('readwrite',s=>s.put(o,C[i].f))){kept++;show()}}
+    catch(e){bad++;show();await Promise.race([wait(Math.min(15000,800*2**Math.min(bad,5))),new Promise(r=>wake=r)])}
+    busy.delete(i)}};
+  addEventListener('online',()=>{bad=0;wake()});
+  new MutationObserver(paintPics).observe(document.querySelector('main'),{childList:true,subtree:true});
+  show();
+  (async()=>{
+    if(box){
+      const have=new Set(await tx('readonly',s=>s.getAllKeys())||[]),use=new Set(C.map(c=>c.f));
+      const old=[...have].filter(f=>!use.has(f));if(old.length)await tx('readwrite',s=>{for(const f of old)s.delete(f)});
+      for(const i of [...left])if(have.has(C[i].f)){const o=await tx('readonly',s=>s.get(C[i].f));if(o){kept++;got(i,o)}}
+      if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    }
+    for(let n=0;n<4;n++)work();
+  })();
+}
+
+/* ---------- 記録の同期(非公開ページ版だけ) ---------- */
+if(window.claude&&claude.use){
+  const db=await claude.use('db').catch(()=>null);
+  if(db){
+    const doc=db.doc('state/main');let last='',timer=0,busy=false,ready=false;
+    const pack=()=>{const{cur,opt,...o}=S;return JSON.stringify(o)};
+    const flush=async()=>{clearTimeout(timer);timer=0;if(!ready||busy)return;const v=pack();if(v===last)return;busy=true;try{await doc.set({v,t:Date.now()});last=v}catch(e){}busy=false;if(pack()!==last&&!timer)timer=setTimeout(flush,4000)};
+    push=()=>{if(!timer)timer=setTimeout(flush,2500)};
+    addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+    const take=s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;
+      const v=s.exists?s.data().v:'';
+      if(v&&v!==last){last=v;try{S=merge(S,JSON.parse(v));if(Q&&S.ses[S.cur])Q=S.ses[S.cur];localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!$('v-home').hidden)home()}
+      if(!ready){ready=true;syncNote='学習の記録は自動で保存され、スマホとPCで同じ続きから使えます。';if(!$('v-home').hidden)home()}
+      push()};
+    doc.onSnapshot(take,()=>{});
+  }
+}
+})();
+</script></body></html>
