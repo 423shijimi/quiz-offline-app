@@ -169,12 +169,12 @@ rt{font:400 max(.46em,9px)/1.1 var(--sans);user-select:none;-webkit-user-select:
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--west:#6f8ff5;--east:#cf8426;--west1:#1e2a52;--west2:#4260bd;--east1:#3b290d;--east2:#8f5c18}}:root[data-theme=dark]{--west:#6f8ff5;--east:#cf8426;--west1:#1e2a52;--west2:#4260bd;--east1:#3b290d;--east2:#8f5c18}
 .tlbar{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding-block:calc(8px + env(safe-area-inset-top)) 8px}.tlbar .seg{max-width:420px}
 .tlkey{font-size:13px;line-height:1.6;color:var(--sub);padding-block:12px 16px}.tldock .pk{color:var(--ink)!important;font-weight:700}.fact dd small{display:block;font-weight:400;font-size:14px;opacity:.85}
-.tlkey span{color:var(--ink);font-weight:600;margin-right:14px}.tlkey span::before{content:"";display:inline-block;width:7px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--west)}.tlkey .j::before{background:var(--east)}
+.tlkey span{color:var(--ink);font-weight:600;margin-right:14px}.tlkey .x{font-weight:400;color:inherit;margin:0}.tlkey span:not(.x)::before{content:"";display:inline-block;width:7px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--west)}.tlkey .j::before{background:var(--east)}
 .tl{position:relative}
 .era{position:absolute;left:0;width:17px;background:var(--soft);border-top:2px solid var(--bg);border-radius:3px;font-size:11px;line-height:17px;color:var(--sub)}
 .era span,.st span{position:sticky;top:calc(74px + env(safe-area-inset-top));writing-mode:vertical-rl;white-space:nowrap;display:block}
 .era span{padding-top:6px;height:max-content;width:17px}
-.tick{position:absolute;left:52px;right:0;border-top:1px solid var(--line);opacity:.75}.tick.c{border-color:var(--sub);opacity:.6}
+.tick{position:absolute;left:var(--x,52px);right:0;border-top:1px solid var(--line);opacity:.75}.tick.c{border-color:var(--sub);opacity:.6}
 .tick span{position:absolute;right:calc(100% + 5px);top:-8px;font-size:11px;line-height:16px;color:var(--sub)}.tick.c{opacity:1}.tick.c span{color:var(--ink);font-weight:700}
 .st{position:absolute;z-index:1;--c:var(--west);--c1:var(--west1);--c2:var(--west2)}.st.j{--c:var(--east);--c1:var(--east1);--c2:var(--east2)}
 .st i{position:absolute;left:1px;right:1px;border-radius:4px;background:var(--c1);border-left:2px solid var(--c)}
@@ -285,7 +285,7 @@ kbd{font:600 11px/1 var(--sans);border:1px solid currentColor;border-radius:4px;
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <script>/* オフライン用アプリの金庫。中身は合言葉で暗号化してあり、この端末でだけ開く */
 window.VAULT=(()=>{
-  const SALT='WmoIhG1mhfOUitbPz3jmHQ==',ITER=600000,META='meta-709df8af51b1',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const SALT='WmoIhG1mhfOUitbPz3jmHQ==',ITER=600000,META='meta-ca395ba26861',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const db=new Promise(r=>{try{const q=indexedDB.open('artQuizKey',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
   const tx=async(m,f)=>{const d=await db;return d?new Promise(r=>{const t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>r(null)}):null};
   const get=async(n,signal)=>{const r=await fetch('b/'+n+'.bin',{signal});if(!r.ok)throw Error(r.status);return r.arrayBuffer()};
@@ -321,7 +321,7 @@ async function load(n,tick){
   return JSON.parse(await new Blob(c).text());
 }
 let META;
-for(let i=0;;i++)try{META=await load('meta',n=>$('bootbar').style.setProperty('--p',Math.min(96,n/930329*100)+'%'));break}catch(e){if(i>2){$('boot').querySelector('p').textContent='読み込めませんでした。通信を確認して、開き直してください。';return}await new Promise(r=>setTimeout(r,900*(i+1)))}
+for(let i=0;;i++)try{META=await load('meta',n=>$('bootbar').style.setProperty('--p',Math.min(96,n/1114045*100)+'%'));break}catch(e){if(i>2){$('boot').querySelector('p').textContent='読み込めませんでした。通信を確認して、開き直してください。';return}await new Promise(r=>setTimeout(r,900*(i+1)))}
 const PIC={},HOLD="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'/%3E#";
 const lazy=(o,k)=>Object.defineProperty(o,'image',{get:()=>PIC[k]||HOLD+k});   // 届くまでは空の額。届いたら paintPics が差しかえる
 function paintPics(){for(const i of document.images){const s=i.getAttribute('src')||'';if(s.startsWith(HOLD)){const p=PIC[s.slice(HOLD.length)];if(p)i.src=p}}}
@@ -346,7 +346,7 @@ for(const d of [...ART,'more',...TEST]){
   K[d]=read(d).map((w,i)=>{w.k=d==='exam'?'e'+w.id:String(w.id);w.d=d;w.i=i;W.set(w.k,w);if(w.im)lazy(w,w.same||w.k);return w.k});
 }
 const PEOPLE=read('artists'),BY=new Map(PEOPLE.map(a=>[a.id,a]));for(const a of PEOPLE)lazy(a,'a:'+a.id);
-const sirs={raffaello:['ラファエロ'],eyck:['ファン・エイク'],titian:['ティツィアーノ'],giotto:['ジョット'],millet:['ジャン=フランソワ・ミレー'],rousseau:['アンリ・ルソー'],manet:['エドゥアール・マネ'],david:['ルイ・ダヴィッド'],turner:['ウィリアム・ターナー'],gauguin:['ゴーギャン','ゴーガン'],munch:['ムンク'],goya:['デ・ゴヤ'],leonardo:['ダ・ヴィンチ'],caravaggio:['カラヴァッジョ'],bosch:['ヒエロニムス・ボス'],michelangelo:['ミケランジェロ・ブオ'],lautrec:['ロートレック'],corot:['カミーユ・コロー'],rossetti:['ロセッティ'],gericault:['ジェリコー'],watteau:['ヴァトー'],mondrian:['モンドリアン'],vandyck:['ヴァン・ダイク'],whistler:['ホイッスラー'],shohaku:['曾我蕭白','曽我蕭白'],sesshu:['雪舟'],angelico:['アンジェリコ']};
+const sirs={raffaello:['ラファエロ'],eyck:['ファン・エイク'],titian:['ティツィアーノ'],giotto:['ジョット'],millet:['ジャン=フランソワ・ミレー'],rousseau:['アンリ・ルソー'],manet:['エドゥアール・マネ'],david:['ルイ・ダヴィッド'],turner:['ウィリアム・ターナー'],gauguin:['ゴーギャン','ゴーガン'],munch:['ムンク'],goya:['デ・ゴヤ'],leonardo:['ダ・ヴィンチ'],caravaggio:['カラヴァッジョ'],bosch:['ヒエロニムス・ボス'],michelangelo:['ミケランジェロ・ブオ'],lautrec:['ロートレック'],corot:['カミーユ・コロー'],rossetti:['ロセッティ'],gericault:['ジェリコー'],watteau:['ヴァトー'],mondrian:['モンドリアン'],vandyck:['ヴァン・ダイク'],whistler:['ホイッスラー'],shohaku:['曾我蕭白','曽我蕭白'],sesshu:['雪舟'],angelico:['アンジェリコ'],latour:['ジョルジュ・ド・ラ・トゥール'],chardin:['シャルダン'],cranach:['クラーナハ'],malevich:['マレーヴィ'],dekooning:['デ・クーニング']};
 for(const a of PEOPLE)a.pat=sirs[a.id]||[a.name];
 K.all=ART.flatMap(d=>K[d]).filter(k=>!W.get(k).dup);
 const SP={weak:{name:'苦手の復習',room:'#8f2a17',unit:'問'},today:{name:'今日の10問',room:'#24387a',unit:'問'},artist:{name:'画家図鑑',room:'#3c4a3a',unit:'問'},find:{name:'作品をさがす',room:'#2d2d33',unit:'件'}};
@@ -493,7 +493,7 @@ const wb=n=>n.replace(/([・=])/g,'$1<wbr>');
 let AF='all';
 const metA=a=>!!(S.met&&S.met[a.id]);
 function shelf(){const r=Math.floor(Date.now()/864e5)*7%PEOPLE.length,q=[...PEOPLE.slice(r),...PEOPLE.slice(0,r)];return [...q.filter(a=>!metA(a)),...q.filter(metA)].slice(0,6)}
-const last=n=>{const s={leonardo:'レオナルド',rembrandt:'レンブラント',michelangelo:'ミケランジェロ',raffaello:'ラファエロ',titian:'ティツィアーノ',eyck:'ファン・エイク',greco:'エル・グレコ',caravaggio:'カラヴァッジョ',lautrec:'ロートレック',rousseau:'ルソー',goya:'ゴヤ',gogh:'ゴッホ',giotto:'ジョット',vandyck:'ヴァン・ダイク',watteau:'ヴァトー'};return s[n.id]||n.name.split(/[・=]/).pop()};
+const last=n=>{const s={leonardo:'レオナルド',rembrandt:'レンブラント',michelangelo:'ミケランジェロ',raffaello:'ラファエロ',titian:'ティツィアーノ',eyck:'ファン・エイク',greco:'エル・グレコ',caravaggio:'カラヴァッジョ',lautrec:'ロートレック',rousseau:'ルソー',goya:'ゴヤ',gogh:'ゴッホ',giotto:'ジョット',vandyck:'ヴァン・ダイク',watteau:'ヴァトー',piero:'ピエロ・デッラ・フランチェスカ',latour:'ラ・トゥール',artemisia:'アルテミジア',manray:'マン・レイ',kahlo:'フリーダ・カーロ',dekooning:'デ・クーニング',klein:'イヴ・クライン',johns:'ジャスパー・ジョーンズ',paik:'ナム・ジュン・パイク',haring:'キース・ヘリング',morris:'ウィリアム・モリス'};return s[n.id]||n.name.split(/[・=]/).pop()};
 const nm=a=>a.jp?a.rb:last(a);                                      // 画面に出す名前(日本の画家はふりがな付き)
 const face=a=>`<button class="face" data-go="#/a/${a.id}"><img src="${a.image}" alt="" loading="lazy"><b>${nm(a)}</b></button>`;
 const face2=a=>face(a).replace('</b>',`</b><small>${a.style.replace(/[(〜].*/,'')}</small>`);
@@ -526,9 +526,11 @@ function artistView(id){
 /* ---------- 年表(縦が時代。棒は活躍した時期、濃い所が最盛期) ---------- */
 let TF='all',TS=null,TY=0;                                         // 絞りこみ・選んだ画家・線の年
 const SC=[[1180,0],[1420,1.6],[1750,4],[1860,6.5],[1990,11],[2027,3]];   // [年, その年までの1年あたりpx]。画家の多い時代ほど広い
-const yOf=t=>{let y=0;for(let i=1;i<SC.length;i++){const a=SC[i-1][0],[b,k]=SC[i];if(t<=b)return y+(t-a)*k;y+=(b-a)*k}return y};
-const tOf=y=>{for(let i=1;i<SC.length;i++){const a=SC[i-1][0],[b,k]=SC[i],h=(b-a)*k;if(y<=h)return a+y/k;y-=h}return 2027};
-const TH=yOf(2027);
+let ZM=1,CO=0;                                                      // ZM=縦の伸ばし具合 CO=1なら最盛期の棒だけ(狭い画面)
+const yRaw=t=>{let y=0;for(let i=1;i<SC.length;i++){const a=SC[i-1][0],[b,k]=SC[i];if(t<=b)return y+(t-a)*k;y+=(b-a)*k}return y};
+const yOf=t=>yRaw(t)*ZM;
+const tOf=y=>{y/=ZM;for(let i=1;i<SC.length;i++){const a=SC[i-1][0],[b,k]=SC[i],h=(b-a)*k;if(y<=h)return a+y/k;y-=h}return 2027};
+const TH=()=>yOf(2027);
 const ERA=[[1185,'鎌倉時代'],[1336,'室町時代'],[1573,'桃山時代'],[1603,'江戸時代'],[1868,'明治時代'],[1912,'大正時代'],[1926,'昭和時代'],[1989,'平成・令和']];
 const eraOf=t=>(ERA.filter(e=>e[0]<=t).pop()||[0,'平安時代'])[1];
 const inTF=a=>TF==='all'||(TF==='jp')===!!a.jp;
@@ -536,29 +538,37 @@ const actIn=(a,t)=>a.act.some(([s,e])=>s<=t&&t<=e);
 const coreIn=(a,t)=>a.core.some(([s,e])=>s<=t&&t<=e);
 const cross=(k,a,b)=>a!==b&&a[k].some(([s,e])=>b[k].some(([x,y])=>s<=y&&x<=e));
 const coreT=a=>a.core.map(([s,e])=>(s===e?s:s+'〜'+e)+'年').join('、');
-function lanes(w){                                                  // 西洋は左から、日本は右から、重ならない列に入れる
-  const fs=w>700?13.5:12,it=PEOPLE.filter(inTF).map(a=>{const y=yOf(a.act[0][0]),n=last(a);return {a,n,y,h:Math.max(yOf(a.act[a.act.length-1][1]+1)-y,n.length*fs*1.03+6)}}).sort((p,q)=>p.y-q.y);
-  for(let N=Math.max(4,Math.floor(w/(w>700?46:34)));;N++){
-    const end=Array(N).fill(-9);let ok=true;
-    for(const o of it){let c=-1;for(let j=0;j<N;j++){const k=o.a.jp&&TF==='all'?N-1-j:j;if(end[k]+7<=o.y){c=k;break}}if(c<0){ok=false;break}o.c=c;end[c]=o.y+o.h}
-    if(ok)return {it,N,fs};
+function pack(it,N){                                                // 西洋は左から、日本は右から、重ならない列に入れる
+  const end=Array(N).fill(-9);
+  for(const o of it){let c=-1;for(let j=0;j<N;j++){const k=o.a.jp&&TF==='all'?N-1-j:j;if(end[k]+(CO?4:7)<=o.y){c=k;break}}if(c<0)return false;o.c=c;end[c]=o.y+o.h}
+  return true;
+}
+function lanes(w){
+  let fs=w>700?13.5:12,min=w>700?22:17.5;const P=PEOPLE.filter(inTF);
+  const mk=()=>P.flatMap(a=>(CO?a.core.map(x=>[x]):[a.act]).map(A=>{const y=yOf(A[0][0]),n=last(a);return {a,n,y,seg:CO?A:null,h:Math.max(yOf(A[A.length-1][1]+1)-y,n.length*fs*1.03+6)}})).sort((p,q)=>p.y-q.y);
+  CO=0;ZM=1;
+  for(;;){
+    const it=mk();
+    for(let N=Math.max(4,Math.floor(w/(w>700?46:34)));N<=Math.floor(w/min)||ZM>2.4;N++)if(pack(it,N))return {it,N,fs};
+    if(!CO)CO=1;else if(ZM>1.35&&w<700&&fs>11){fs=11;min=14.2;ZM=1.2}else ZM*=1.08;                                      // 入りきらなければ、最盛期だけにし、それでもだめなら縦に伸ばす
   }
 }
 function timeView(id){
   const v=$('v-time');v.style.setProperty('--room',SP.artist.room);
   if(id&&BY.has(id)&&!pos.has('#/t/'+id)){TS=id;TF='all'}
-  v.innerHTML=`<div class="top"><div class="in"><div class="nav"><button class="ic" data-act="back" aria-label="戻る">${BACK}</button></div><h1>画家の年表</h1><p style="margin-top:8px">下へ進むほど新しい時代です。棒の<b>濃いところが最盛期</b>です。</p><button class="b ghost" style="margin-top:14px" data-go="#/g">絵画年表を見る</button></div></div>
+  v.innerHTML=`<div class="top"><div class="in"><div class="nav"><button class="ic" data-act="back" aria-label="戻る">${BACK}</button></div><h1>画家の年表</h1><p style="margin-top:8px">下へ進むほど新しい時代です。<span id="tlsay"></span></p><button class="b ghost" style="margin-top:14px" data-go="#/g">絵画年表を見る</button></div></div>
   <div class="tlbar"><div class="in">${seg('tf',TF,[['all','すべて'],['west','西洋'],['jp','日本']])}</div></div>
-  <div class="in"><p class="tlkey"><span class="w">西洋</span><span class="j">日本</span>濃い＝最盛期、薄い＝その前後の活躍した時期。名前を押すと、最盛期が重なる画家が分かります。</p><div class="tl" id="tl" style="height:${TH}px"></div><p class="hint" style="margin-top:14px">画家が多い時代ほど、目盛りの間を広くしています。最盛期は代表作が生まれた年から決めた目安です。</p></div>
+  <div class="in"><p class="tlkey"><span class="w">西洋</span><span class="j">日本</span><span class="x" id="tlwhat"></span>名前を押すと、最盛期が重なる画家が分かります。</p><div class="tl" id="tl"></div><p class="hint" style="margin-top:14px">画家が多い時代ほど、目盛りの間を広くしています。最盛期は代表作が生まれた年から決めた目安です。</p></div>
   <div class="tlline" id="tlline" aria-hidden="true"><b class="num"></b></div><div class="tldock"><div class="in" id="tldock"></div></div>`;
   return 'v-time';
 }
 function drawTime(){
-  const box=$('tl'),AX=52,w=box.clientWidth-AX,{it,N,fs}=lanes(w),lw=w/N;
+  const box=$('tl'),AX=innerWidth<700?46:52,w=box.clientWidth-AX,{it,N,fs}=lanes(w),lw=w/N;box.style.height=TH()+'px';
+  $('tlsay').innerHTML=CO?'<b>棒が最盛期</b>です。':'棒の<b>濃いところが最盛期</b>です。';$('tlwhat').textContent=CO?'棒の長さ＝最盛期。':'濃い＝最盛期、薄い＝その前後の活躍した時期。';
   let h='';
   ERA.forEach(([s,n],i)=>{const y=yOf(s),e=yOf(ERA[i+1]?ERA[i+1][0]:2027);h+=`<div class="era" style="top:${y}px;height:${e-y}px"><span>${n}</span></div>`});
   for(let t=1200;t<2027;t+=10){if(t<1420?t%50:t<1750?t%20&&t%100:0)continue;if(t>1990&&t%20)continue;h+=`<div class="tick num${t%100?'':' c'}" style="top:${yOf(t)}px"><span>${t}</span></div>`}
-  for(const o of it){const a=o.a;h+=`<div class="st ${a.jp?'j':'w'}" data-id="${a.id}" style="left:${AX+o.c*lw}px;width:${lw}px;top:${o.y}px;height:${o.h}px;font-size:${fs}px">${[...a.act.map(x=>[x,'']),...a.core.map(x=>[x,' class="k"'])].map(([[s,e],c])=>`<i${c} style="top:${yOf(s)-o.y}px;height:${yOf(e+1)-yOf(s)}px"></i>`).join('')}<span>${o.n}</span><button data-tl="${a.id}" aria-label="${a.name}、最盛期 ${coreT(a)}"></button></div>`}
+  for(const o of it){const a=o.a;h+=`<div class="st ${a.jp?'j':'w'}" data-id="${a.id}"${o.seg?` data-s="${o.seg[0]}"`:''} style="left:${AX+o.c*lw}px;width:${lw}px;top:${o.y}px;height:${o.h}px;font-size:${fs}px">${(o.seg?o.seg.map(x=>[x,' class="k"']):[...a.act.map(x=>[x,'']),...a.core.map(x=>[x,' class="k"'])]).map(([[s,e],c])=>`<i${c} style="top:${yOf(s)-o.y}px;height:${yOf(e+1)-yOf(s)}px"></i>`).join('')}<span>${o.n}</span><button data-tl="${a.id}" aria-label="${a.name}、最盛期 ${coreT(a)}"></button></div>`}
   box.innerHTML=h;box.style.setProperty('--x',AX+'px');TY=0;selTime();
 }
 function selTime(){                                                 // 選んだ画家を目立たせ、重ならない人を薄くする
@@ -572,12 +582,12 @@ function selTime(){                                                 // 選んだ
 }
 function moveTime(){                                                // 線はページの進み具合に合わせて上から下へ少しずつ動く
   if($('v-time').hidden||!$('tl'))return;
-  const max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,Math.max(0,scrollY/max)):0,y=p*TH;
+  const max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,Math.max(0,scrollY/max)):0,y=p*TH();
   $('tlline').style.transform=`translateY(${$('tl').getBoundingClientRect().top+y}px)`;
   const t=Math.min(2026,Math.floor(tOf(y)));if(t===TY)return;TY=t;
   if(TS)return;
   $('tlline').firstChild.textContent=t;
-  let n=0;for(const e of $('tl').querySelectorAll('.st')){const on=coreIn(BY.get(e.dataset.id),t);n+=on;e.classList.toggle('now',on)}
+  let n=0;for(const e of $('tl').querySelectorAll('.st')){const [x,z]=(e.dataset.s||'').split(',').map(Number),on=e.dataset.s?x<=t&&t<=z:coreIn(BY.get(e.dataset.id),t);e.classList.toggle('now',on);n+=on}
   const m=PEOPLE.filter(a=>inTF(a)&&actIn(a,t)).length;
   $('tldock').innerHTML=`<button class="yr num" data-act="tlsheet" ${m?'':'disabled'}><b>${t}年</b><span>${eraOf(t)}<small>最盛期 ${n}人・活躍 ${m}人</small></span><em>${m?'顔ぶれを見る':''}</em></button>`;
 }
