@@ -285,7 +285,7 @@ kbd{font:600 11px/1 var(--sans);border:1px solid currentColor;border-radius:4px;
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <script>/* オフライン用アプリの金庫。中身は合言葉で暗号化してあり、この端末でだけ開く */
 window.VAULT=(()=>{
-  const SALT='WmoIhG1mhfOUitbPz3jmHQ==',ITER=600000,META='meta-38db8202cc3f',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const SALT='WmoIhG1mhfOUitbPz3jmHQ==',ITER=600000,META='meta-fbff9189a0ae',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const db=new Promise(r=>{try{const q=indexedDB.open('artQuizKey',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
   const tx=async(m,f)=>{const d=await db;return d?new Promise(r=>{const t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>r(null)}):null};
   const get=async(n,signal)=>{const r=await fetch('b/'+n+'.bin',{signal});if(!r.ok)throw Error(r.status);return r.arrayBuffer()};
@@ -321,7 +321,7 @@ async function load(n,tick){
   return JSON.parse(await new Blob(c).text());
 }
 let META;
-for(let i=0;;i++)try{META=await load('meta',n=>$('bootbar').style.setProperty('--p',Math.min(96,n/1114411*100)+'%'));break}catch(e){if(i>2){$('boot').querySelector('p').textContent='読み込めませんでした。通信を確認して、開き直してください。';return}await new Promise(r=>setTimeout(r,900*(i+1)))}
+for(let i=0;;i++)try{META=await load('meta',n=>$('bootbar').style.setProperty('--p',Math.min(96,n/1114331*100)+'%'));break}catch(e){if(i>2){$('boot').querySelector('p').textContent='読み込めませんでした。通信を確認して、開き直してください。';return}await new Promise(r=>setTimeout(r,900*(i+1)))}
 const PIC={},HOLD="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'/%3E#";
 const lazy=(o,k)=>Object.defineProperty(o,'image',{get:()=>PIC[k]||HOLD+k});   // 届くまでは空の額。届いたら paintPics が差しかえる
 function paintPics(){for(const i of document.images){const s=i.getAttribute('src')||'';if(s.startsWith(HOLD)){const p=PIC[s.slice(HOLD.length)];if(p)i.src=p}}}
