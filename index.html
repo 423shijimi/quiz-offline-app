@@ -18,7 +18,7 @@ button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 [hidden]{display:none!important}
 img{display:block;max-width:100%}
-rt{font:400 .46em/1.1 var(--sans);user-select:none}
+rt{font:400 max(.46em,9px)/1.1 var(--sans);user-select:none;-webkit-user-select:none;letter-spacing:0}ruby{white-space:nowrap}
 .in{max-width:1080px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
 .num{font-variant-numeric:tabular-nums}
 
@@ -203,6 +203,7 @@ rt{font:400 .46em/1.1 var(--sans);user-select:none}
 .pi{display:block;align-self:start}.pi .pic{height:112px;display:flex;align-items:flex-end;margin-bottom:6px}
 .pi .pic img{max-height:112px;max-width:100%;border-radius:2px;box-shadow:0 0 0 1px #8883}
 .pi b{display:block;font-size:12.5px;line-height:1.35}.pi .ti{font:600 13px/1.4 var(--min);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:1px;overflow-wrap:anywhere}
+.pi .yo{display:block;line-height:1.5;overflow:visible}
 .pi small{display:block;font-size:12px;line-height:1.35;color:var(--sub);margin-top:1px;overflow-wrap:anywhere}
 .pi.me{background:var(--soft);box-shadow:0 0 0 5px var(--soft),0 0 0 7px var(--ink);border-radius:3px}
 .gd{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.gd b{font:600 20px/1.2 var(--min);display:block}.gd small{font-size:13px;color:var(--sub)}.gd .b{font-size:14px;min-height:44px}
@@ -284,7 +285,7 @@ kbd{font:600 11px/1 var(--sans);border:1px solid currentColor;border-radius:4px;
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <script>/* オフライン用アプリの金庫。中身は合言葉で暗号化してあり、この端末でだけ開く */
 window.VAULT=(()=>{
-  const SALT='WmoIhG1mhfOUitbPz3jmHQ==',ITER=600000,META='meta-4e7699429348',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const SALT='WmoIhG1mhfOUitbPz3jmHQ==',ITER=600000,META='meta-709df8af51b1',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const db=new Promise(r=>{try{const q=indexedDB.open('artQuizKey',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
   const tx=async(m,f)=>{const d=await db;return d?new Promise(r=>{const t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>r(null)}):null};
   const get=async(n,signal)=>{const r=await fetch('b/'+n+'.bin',{signal});if(!r.ok)throw Error(r.status);return r.arrayBuffer()};
@@ -320,7 +321,7 @@ async function load(n,tick){
   return JSON.parse(await new Blob(c).text());
 }
 let META;
-for(let i=0;;i++)try{META=await load('meta',n=>$('bootbar').style.setProperty('--p',Math.min(96,n/875121*100)+'%'));break}catch(e){if(i>2){$('boot').querySelector('p').textContent='読み込めませんでした。通信を確認して、開き直してください。';return}await new Promise(r=>setTimeout(r,900*(i+1)))}
+for(let i=0;;i++)try{META=await load('meta',n=>$('bootbar').style.setProperty('--p',Math.min(96,n/930329*100)+'%'));break}catch(e){if(i>2){$('boot').querySelector('p').textContent='読み込めませんでした。通信を確認して、開き直してください。';return}await new Promise(r=>setTimeout(r,900*(i+1)))}
 const PIC={},HOLD="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'/%3E#";
 const lazy=(o,k)=>Object.defineProperty(o,'image',{get:()=>PIC[k]||HOLD+k});   // 届くまでは空の額。届いたら paintPics が差しかえる
 function paintPics(){for(const i of document.images){const s=i.getAttribute('src')||'';if(s.startsWith(HOLD)){const p=PIC[s.slice(HOLD.length)];if(p)i.src=p}}}
@@ -493,7 +494,8 @@ let AF='all';
 const metA=a=>!!(S.met&&S.met[a.id]);
 function shelf(){const r=Math.floor(Date.now()/864e5)*7%PEOPLE.length,q=[...PEOPLE.slice(r),...PEOPLE.slice(0,r)];return [...q.filter(a=>!metA(a)),...q.filter(metA)].slice(0,6)}
 const last=n=>{const s={leonardo:'レオナルド',rembrandt:'レンブラント',michelangelo:'ミケランジェロ',raffaello:'ラファエロ',titian:'ティツィアーノ',eyck:'ファン・エイク',greco:'エル・グレコ',caravaggio:'カラヴァッジョ',lautrec:'ロートレック',rousseau:'ルソー',goya:'ゴヤ',gogh:'ゴッホ',giotto:'ジョット',vandyck:'ヴァン・ダイク',watteau:'ヴァトー'};return s[n.id]||n.name.split(/[・=]/).pop()};
-const face=a=>`<button class="face" data-go="#/a/${a.id}"><img src="${a.image}" alt="" loading="lazy"><b>${last(a)}</b></button>`;
+const nm=a=>a.jp?a.rb:last(a);                                      // 画面に出す名前(日本の画家はふりがな付き)
+const face=a=>`<button class="face" data-go="#/a/${a.id}"><img src="${a.image}" alt="" loading="lazy"><b>${nm(a)}</b></button>`;
 const face2=a=>face(a).replace('</b>',`</b><small>${a.style.replace(/[(〜].*/,'')}</small>`);
 const strip=t=>plain(t).replace(/＝/g,'=');
 const worksOf=a=>{const ks=EVERY.filter(k=>{const w=W.get(k);return !isQ(w)&&w.artist&&!w.dup&&whoIs(w)===a});return [...new Set([...a.works,...ks])]};
@@ -503,19 +505,19 @@ function artistView(id){
   if(!a){
     const L2=PEOPLE.filter(p=>AF==='all'||(AF==='jp')===!!p.jp),g=[...new Set(L2.map(p=>p.grp))],n=PEOPLE.filter(metA).length;
     v.innerHTML=`<div class="top"><div class="in"><div class="nav"><button class="ic" data-act="back" aria-label="戻る">${BACK}</button></div><h1>画家図鑑</h1><p style="margin-top:8px">気になる顔から開いてください。</p><div class="bar"><i style="width:${n/PEOPLE.length*100}%"></i></div><p class="key num">会った画家 ${n} / ${PEOPLE.length}人</p></div></div>
-    <div class="in" style="padding-bottom:50px"><div style="max-width:420px;margin-top:20px">${seg('af',AF,[['all','すべて'],['west','西洋'],['jp','日本']])}</div><div class="two2" style="max-width:420px"><button class="b" data-go="#/t">画家の年表</button><button class="b" data-go="#/g">絵画年表</button></div>${g.map(x=>`<div class="grp"><h2>${x}</h2><div class="people">${L2.filter(p=>p.grp===x).map(p=>`<button class="pp" data-go="#/a/${p.id}"><img src="${p.image}" alt="" loading="lazy"><span><b>${wb(p.name)}</b><small class="num">${p.life} ${p.land}${metA(p)?'・会った':''}</small><small class="sty">${p.style}</small><small class="one">${p.one}</small></span></button>`).join('')}</div></div>`).join('')}</div>`;
+    <div class="in" style="padding-bottom:50px"><div style="max-width:420px;margin-top:20px">${seg('af',AF,[['all','すべて'],['west','西洋'],['jp','日本']])}</div><div class="two2" style="max-width:420px"><button class="b" data-go="#/t">画家の年表</button><button class="b" data-go="#/g">絵画年表</button></div>${g.map(x=>`<div class="grp"><h2>${x}</h2><div class="people">${L2.filter(p=>p.grp===x).map(p=>`<button class="pp" data-go="#/a/${p.id}"><img src="${p.image}" alt="" loading="lazy"><span><b>${p.rb||wb(p.name)}</b><small class="num">${p.life} ${p.land}${metA(p)?'・会った':''}</small><small class="sty">${p.style}</small><small class="one">${p.one}</small></span></button>`).join('')}</div></div>`).join('')}</div>`;
     return 'v-artist';
   }
   S.met=S.met||{};if(!S.met[a.id]){S.met[a.id]=1;save()}
   const i=PEOPLE.indexOf(a),n=worksOf(a),p=PEOPLE[i-1],q=PEOPLE[i+1];ctx=a.works;
   v.innerHTML=`<div class="top"><div class="in"><div class="nav"><button class="ic" data-act="back" aria-label="戻る">${BACK}</button><b style="text-align:center;font-weight:600;font-size:15px">画家図鑑</b><button class="ic" data-a="${p?p.id:''}" ${p?'':'disabled'} aria-label="前の画家">${BACK}</button><button class="ic" data-a="${q?q.id:''}" ${q?'':'disabled'} aria-label="次の画家"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <div class="hero"><figure><img src="${a.image}" alt="${a.name}" data-act="zoom"><figcaption>${a.cap}</figcaption></figure><div><h1>${wb(a.name)}</h1><p class="num">${a.life}・${a.land}</p><p class="say">${a.one}</p><dl class="fact"><div><dt>様式</dt><dd>${a.style}</dd></div><div><dt>最盛期</dt><dd class="num">${coreT(a)}<small>${a.why}</small></dd></div><div><dt>活躍</dt><dd class="num">${a.peak}</dd></div>${a.team?`<div><dt>グループ</dt><dd>${a.team}</dd></div>`:''}</dl></div></div></div></div>
+  <div class="hero"><figure><img src="${a.image}" alt="${a.name}" data-act="zoom"><figcaption>${a.cap}</figcaption></figure><div><h1>${a.rb||wb(a.name)}</h1><p class="num">${a.life}・${a.land}</p><p class="say">${a.one}</p><dl class="fact"><div><dt>様式</dt><dd>${a.style}</dd></div><div><dt>最盛期</dt><dd class="num">${coreT(a)}<small>${a.why}</small></dd></div><div><dt>活躍</dt><dd class="num">${a.peak}</dd></div>${a.team?`<div><dt>グループ</dt><dd>${a.team}</dd></div>`:''}</dl></div></div></div></div>
   <div class="in bio"><div><p class="lead2">${a.intro}</p>
    <h2>面白エピソード</h2>${a.eps.map(([t,x])=>`<div class="ep"><h3>${t}</h3><p>${x}</p></div>`).join('')}
    <h2>見分けるコツ</h2><p>${a.tip}</p></div>
   <div><h2>代表作</h2><div class="wk">${a.works.map(k=>{const w=W.get(k);return `<button class="it" data-go="#/w/${k}"><img src="${w.image}" alt=""><b>${w.title}</b><small>${w.detail.split('、').find(x=>/^\d{3,4}/.test(x)&&!/cm/.test(x))||''}</small></button>`}).join('')}</div>
-   <div class="go" style="margin-top:22px"><button class="b main" data-act="testa" data-id="${a.id}">この画家の作品で腕だめし(${n.length}問)</button>${q?`<button class="b" data-a="${q.id}">次は${last(q)}</button>`:'<button class="b" data-act="back">目次に戻る</button>'}</div></div></div>
-  <div class="in ties"><button class="b" style="width:100%" data-go="#/t/${a.id}">年表で同じころの画家を見る</button>${a.rel.length?`<h2>つながりのある人</h2><div class="people">${a.rel.map(([k,t])=>{const p=BY.get(k);return `<button class="pp" data-go="#/a/${k}"><img src="${p.image}" alt="" loading="lazy"><span><b>${wb(p.name)}</b><small class="one">${t}</small></span></button>`}).join('')}</div>`:''}
+   <div class="go" style="margin-top:22px"><button class="b main" data-act="testa" data-id="${a.id}">この画家の作品で腕だめし(${n.length}問)</button>${q?`<button class="b" data-a="${q.id}"><span>次は${nm(q)}</span></button>`:'<button class="b" data-act="back">目次に戻る</button>'}</div></div></div>
+  <div class="in ties"><button class="b" style="width:100%" data-go="#/t/${a.id}">年表で同じころの画家を見る</button>${a.rel.length?`<h2>つながりのある人</h2><div class="people">${a.rel.map(([k,t])=>{const p=BY.get(k);return `<button class="pp" data-go="#/a/${k}"><img src="${p.image}" alt="" loading="lazy"><span><b>${p.rb||wb(p.name)}</b><small class="one">${t}</small></span></button>`}).join('')}</div>`:''}
   ${a.same.length?`<h2>同じ時期に活躍した画家</h2><div class="faces">${a.same.map(k=>face2(BY.get(k))).join('')}</div>`:''}
   ${a.over.length?`<h2>そのころ${a.jp?'西洋':'日本'}では</h2><div class="faces">${a.over.map(k=>face2(BY.get(k))).join('')}</div>`:''}</div>`;
   return 'v-artist';
@@ -564,7 +566,7 @@ function selTime(){                                                 // 選んだ
   const a=TS&&BY.get(TS);$('tl').classList.toggle('pick',!!a);$('tlline').hidden=!!a;
   for(const e of $('tl').querySelectorAll('.st')){const b=BY.get(e.dataset.id);e.classList.toggle('me',b===a);e.classList.toggle('hit',!!a&&cross('core',a,b));e.classList.toggle('near',!!a&&cross('act',a,b));e.classList.remove('now');e.lastChild.setAttribute('aria-pressed',b===a)}
   if(a){const n=PEOPLE.filter(b=>inTF(b)&&cross('core',a,b)).length;
-    $('tldock').innerHTML=`<div class="who"><img src="${a.image}" alt=""><span><b>${last(a)}</b><small class="num pk">最盛期 ${coreT(a)}</small><small>${a.why}</small></span><button class="ic" data-act="tlclear" aria-label="選ぶのをやめる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="two"><button class="b" data-act="tlsheet">重なる画家 ${n}人</button><button class="b main" data-go="#/a/${a.id}">くわしく見る</button></div>`;
+    $('tldock').innerHTML=`<div class="who"><img src="${a.image}" alt=""><span><b>${nm(a)}</b><small class="num pk">最盛期 ${coreT(a)}</small><small>${a.why}</small></span><button class="ic" data-act="tlclear" aria-label="選ぶのをやめる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="two"><button class="b" data-act="tlsheet">重なる画家 ${n}人</button><button class="b main" data-go="#/a/${a.id}">くわしく見る</button></div>`;
   }
   TY=0;moveTime();
 }
@@ -583,7 +585,7 @@ function sheetTime(){
   const a=TS&&BY.get(TS),P=PEOPLE.filter(b=>inTF(b)&&b!==a).sort((p,q)=>p.core[0][0]-q.core[0][0]);
   const g=(h,L)=>L.length?`<h3>${h} <small class="num">${L.length}人</small></h3><div class="faces">${L.map(b=>face(b).replace('</b>',`</b><small class="num">${coreT(b).replace(/([〜、])/g,'$1<wbr>')}</small>`)).join('')}</div>`:'';
   const on=P.filter(b=>a?cross('core',a,b):coreIn(b,TY)),al=P.filter(b=>!on.includes(b)&&(a?cross('act',a,b):actIn(b,TY)));
-  $('tsheet').innerHTML=`<div class="hd"><h2 class="num">${a?`${last(a)}と同じころの画家`:`${TY}年の画家`}</h2><button class="ic" data-act="tlclose" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="hint">顔の下の年は、その画家の最盛期です。</p>
+  $('tsheet').innerHTML=`<div class="hd"><h2 class="num">${a?`${nm(a)}と同じころの画家`:`${TY}年の画家`}</h2><button class="ic" data-act="tlclose" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="hint">顔の下の年は、その画家の最盛期です。</p>
   ${g(a?'最盛期が重なる':'最盛期',on)}${g(a?'活躍した時期だけ重なる':'活躍中(最盛期の前か後)',al)}${on.length+al.length?'':'<p class="hint">図鑑の中にはいません。</p>'}`;
   $('tsheet').showModal();$('tsheet').scrollTop=0;
 }
@@ -621,8 +623,8 @@ function picView(k){
 }
 function drawPic(){
   const g=PER.map(()=>[[],[]]);for(const o of WL)if(inG(o))g[perOf(o.y)][o.jp].push(o);
-  const item=o=>{const w=W.get(o.k),a=whoIs(w),n=a?last(a):plain(w.artist).replace(/^作者不詳.*/,'').replace(/^(.{16}).+/,'$1…'),cn=(w.era||'').startsWith('中国')?'中国・':'';
-    return `<button class="pi${o.k===GM?' me':''}" data-go="#/w/${o.k}"><span class="pic"><img data-k="${o.k}" alt=""></span><b class="num">${o.t.replace(/(–|頃)/g,'<wbr>$1')}</b><span class="ti">${plain(w.title)}</span><small>${cn}${n}</small></button>`};
+  const item=o=>{const w=W.get(o.k),a=whoIs(w),n=a?nm(a):/^作者不詳/.test(w.artist||'')?'':plain(w.artist).length>16&&!o.jp?plain(w.artist).slice(0,16)+'…':o.jp?w.artist||'':plain(w.artist),cn=(w.era||'').startsWith('中国')?'中国・':'';
+    return `<button class="pi${o.k===GM?' me':''}" data-go="#/w/${o.k}"><span class="pic"><img data-k="${o.k}" alt=""></span><b class="num">${o.t.replace(/(–|頃)/g,'<wbr>$1')}</b><span class="ti${o.jp?' yo':''}">${o.jp?w.title:plain(w.title)}</span><small>${cn}${n}</small></button>`};
   const blk=(L,j,i)=>L.length?`<h3 class="${j?'j':'w'}">${j?'日本':'西洋'}<small>${PER[i][j+2]}</small></h3><div class="pg">${L.map(item).join('')}</div>`:'';
   $('gx').innerHTML=g.map(([a,b],i)=>a.length+b.length?`<section class="per" data-i="${i}"><h2 class="num">${PER[i][1]}</h2>${blk(a,0,i)}${blk(b,1,i)}</section>`:'').join('');
   const mx=Math.max(...g.map(([a,b])=>a.length+b.length));
@@ -721,7 +723,7 @@ function draw(){
   if(w.image)$('pic').src=w.image;
   if(four&&!Q.x[p]){Q.x[p]=w.choices?shuffle([0,1,2,3]):options(w);save()}
   const x=Q.x[p],q=isQ(w)?w.question:'この絵は誰の何?';
-  const txt=(o,i)=>{if(w.choices)return strip1(w.choices[o]);const v=W.get(o);return v.artist?`<span>${plain(v.title)}<small>${plain(v.artist)}</small></span>`:plain(v.title)};
+  const txt=(o,i)=>{if(w.choices)return strip1(w.choices[o]);const v=W.get(o);return v.artist?`<span>${v.title}<small>${v.artist}</small></span>`:v.title};
   const right=four?(w.choices?x.indexOf(w.correctIndex):x.indexOf(w.k)):-1;
   let h='',b='';
   if(!shown){
@@ -732,7 +734,7 @@ function draw(){
     const good=r.g==='ok';
     h=`<p class="verd ${r.g}">${good?'正解':'不正解'}</p>`;
     if(w.choices)h+=`<p class="sq">${w.question}</p><ul class="res">${x.map((o,i)=>`<li class="${i===right?'t':i===r.p?'f':''}"><span>${CIRC[i]}</span><span>${txt(o,i)}</span><span>${i===right?'正解':i===r.p?'あなたの答え':''}</span></li>`).join('')}</ul>${w.artist?`<p class="sq" style="margin:10px auto 0">${w.artist}</p>`:''}${expl(w,x)}`;
-    else{if(!good){const v=W.get(x[r.p]);h=`<p class="verd ng">不正解<small>あなたの答え: ${plain(v.title)}${v.artist?' / '+plain(v.artist):''}</small></p>`}h+=label(w)}
+    else{if(!good){const v=W.get(x[r.p]);h=`<p class="verd ng">不正解<small>あなたの答え: ${v.title}${v.artist?' / '+v.artist:''}</small></p>`}h+=label(w)}
     b=`<button class="b main" data-do="next">${p<Q.keys.length-1?'次の問題へ':'結果を見る'}<kbd>Space</kbd></button>`;
   }else{
     h=(isQ(w)?`<p class="sq">${w.question}</p>`:'')+label(w)+expl(w);
@@ -764,7 +766,7 @@ function doing(a){
 }
 
 /* ---------- 結果 ---------- */
-const mini=k=>{const w=W.get(k);return `<button class="row${w.image?'':' nt'}" data-go="#/w/${k}" style="--room:${DECKS[w.d].room}">${w.image?`<span class="th"><img src="${w.image}" alt=""></span>`:''}<span><b>${plain(ansTitle(w))}</b><small>${isQ(w)?plain(w.question).slice(0,60):plain(w.artist)||w.era}</small></span></button>`};
+const mini=k=>{const w=W.get(k);return `<button class="row${w.image?'':' nt'}" data-go="#/w/${k}" style="--room:${DECKS[w.d].room}">${w.image?`<span class="th"><img src="${w.image}" alt=""></span>`:''}<span><b>${ansTitle(w)}</b><small>${isQ(w)?plain(w.question).slice(0,60):w.artist||w.era}</small></span></button>`};
 function doneView(){
   if(!D0)return home();
   const v=$('v-done'),n=D0.keys.length,m=D0.miss.length;paint(v,D0.d);ctx=D0.miss;
@@ -795,7 +797,7 @@ function fill(){
     if(s!==last){h+=`<h2>${esc(s)}</h2>`;last=s}
     const c=['','k1','b1'][st(k)];
     h+=w.choices?`<button class="it tx ${c}" data-go="#/w/${k}"><b>${plain(w.question)}</b><small>${strip1(w.choices[w.correctIndex])}</small></button>`
-      :`<button class="it ${c}" data-go="#/w/${k}"><span class="pic"><img data-k="${k}" alt=""></span><b>${w.title}</b><small>${isQ(w)?'':plain(w.artist)}</small></button>`;
+      :`<button class="it ${c}" data-go="#/w/${k}"><span class="pic"><img data-k="${k}" alt=""></span><b>${w.title}</b><small>${isQ(w)?'':w.artist||''}</small></button>`;
   }
   box.innerHTML=h;for(const i of box.querySelectorAll('img[data-k]'))io.observe(i);
 }
@@ -808,7 +810,7 @@ function workView(k){
   v.innerHTML=`<div class="top" style="padding-bottom:0"><div class="in" style="padding-bottom:0"><div class="nav"><button class="ic" data-act="back" aria-label="戻る">${BACK}</button><b style="text-align:center;font-weight:600;font-size:15px">${DECKS[w.d].name}</b><button class="ic" data-w="${ctx[i-1]||''}" ${i>0?'':'disabled'} aria-label="前の作品">${BACK}</button><button class="ic" data-w="${ctx[i+1]||''}" ${i>=0&&i<ctx.length-1?'':'disabled'} aria-label="次の作品"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div></div>
   ${w.image?`<div class="wall"><img src="${w.image}" alt="${esc(plain(ansTitle(w)))}" data-act="zoom"></div>`:''}
   <div class="in page">${isQ(w)?`<p class="sq">${w.question}</p>`:''}${w.choices?`<ul class="res">${w.choices.map((c,j)=>`<li class="${j===w.correctIndex?'t':''}"><span>${CIRC[j]}</span><span>${strip1(c)}</span><span>${j===w.correctIndex?'正解':''}</span></li>`).join('')}</ul>${w.artist?`<p class="sq" style="margin-top:10px">${w.artist}</p>`:''}`:label(w)}${expl(w)}
-  <div class="go">${who?`<button class="b" data-go="#/a/${who.id}"><img class="mini" src="${who.image}" alt="">${last(who)}はどんな人?</button>`:''}${w.d==='more'?'':`<button class="b main" data-act="fromhere" data-k="${k}">ここから順番に始める</button>`}${WHEN.has(k)?`<button class="b" data-go="#/g/${k}">年表で同じころの作品を見る</button>`:''}<button class="b ${b?'':'ng'}" data-act="weakset" data-k="${k}">${b?'苦手から外す':'苦手に入れる'}</button></div></div>`;
+  <div class="go">${who?`<button class="b" data-go="#/a/${who.id}"><img class="mini" src="${who.image}" alt=""><span>${nm(who)}はどんな人?</span></button>`:''}${w.d==='more'?'':`<button class="b main" data-act="fromhere" data-k="${k}">ここから順番に始める</button>`}${WHEN.has(k)?`<button class="b" data-go="#/g/${k}">年表で同じころの作品を見る</button>`:''}<button class="b ${b?'':'ng'}" data-act="weakset" data-k="${k}">${b?'苦手から外す':'苦手に入れる'}</button></div></div>`;
   return 'v-work';
 }
 
